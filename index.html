@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindTales AI Production Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #17233d;
+    }
+    header {
+      background: #10264a;
+      color: white;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 6px 0 0; color: #c8d8f2; }
+    .tag {
+      background: #244a7e;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 22px;
+    }
+    .welcome {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px #15294b0c;
+    }
+    .welcome h2 { margin-top: 0; }
+    .welcome p { color: #64748b; line-height: 1.6; }
+    .section-title { margin: 26px 0 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #15294b0c;
+    }
+    .card .icon { font-size: 27px; }
+    .card h3 { margin: 12px 0 8px; }
+    .card p { color: #64748b; font-size: 14px; line-height: 1.5; }
+    .status {
+      display: inline-block;
+      background: #e8f7ee;
+      color: #168044;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .panel {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .task {
+      padding: 13px 0;
+      border-bottom: 1px solid #edf0f5;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task:last-child { border: 0; }
+    button {
+      border: 0;
+      background: #1765d1;
+      color: white;
+      padding: 11px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #104da5; }
+    footer {
+      text-align: center;
+      color: #8290a5;
+      padding: 25px;
+      font-size: 13px;
+    }
+    @media(max-width: 600px) {
+      header { padding: 18px; }
+      .container { padding: 14px; }
+      .welcome { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🧠 MindTales</h1>
+    <p>AI Production Dashboard</p>
+  </div>
+  <span class="tag">OWNER WORKSPACE</span>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h2>Welcome to MindTales!</h2>
+    <p>
+      Your creative production journey starts here.
+      Plan stories, coordinate your AI workflow,
+      review videos and manage your production.
+    </p>
+    <span class="status">● Dashboard Prototype</span>
+  </section>
+
+  <h2 class="section-title">Production Control Center</h2>
+
+  <section class="grid">
+    <div class="card">
+      <div class="icon">🎬</div>
+      <h3>Video Production</h3>
+      <p>Manage scripts, scenes, visuals, voiceovers and editing.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🤖</div>
+      <h3>AI Workers</h3>
+      <p>Access instructions for your production team roles.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🏛️</div>
+      <h3>AI Boardroom</h3>
+      <p>Organize team meetings, reports and decisions.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📚</div>
+      <h3>Series Bible</h3>
+      <p>Maintain characters, story continuity and episode plans.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>Analytics</h3>
+      <p>Review channel performance and production progress.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Quality & Approval</h3>
+      <p>Review every completed video before publishing.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Production Workflow</h2>
+    <div class="task"><span>1. Research & Topic Selection</span><span>Pending</span></div>
+    <div class="task"><span>2. Story & Script</span><span>Pending</span></div>
+    <div class="task"><span>3. Storyboard & Visuals</span><span>Pending</span></div>
+    <div class="task"><span>4. Animation & Voice</span><span>Pending</span></div>
+    <div class="task"><span>5. Editing & Quality Check</span><span>Pending</span></div>
+    <div class="task"><span>6. Owner Approval</span><span>Required</span></div>
+    <div class="task"><span>7. Publishing</span><span>Not Started</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Owner Control</h2>
+    <p>
+      No video should be published without the owner's
+      final review and approval.
+    </p>
+    <button onclick="alert('Approval controls will be connected in a future version.')">
+      Review System
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  MindTales AI Production System · Version 1.0
+</footer>
+
+</body>
+</html>
