@@ -283,6 +283,26 @@ h2.section-title{margin:28px 0 14px}
 
 .worker-modal ul{padding-left:20px}
 
+/* OPEN INSTRUCTIONS BUTTON */
+
+.instructions-btn{
+ display:block;
+ width:100%;
+ margin-top:18px;
+ padding:13px 16px;
+ border-radius:9px;
+ background:#10264a;
+ color:white;
+ text-align:center;
+ text-decoration:none;
+ font-size:14px;
+ font-weight:bold;
+}
+
+.instructions-btn:hover{
+ background:#244a7e;
+}
+
 footer{
  text-align:center;
  color:#8491a5;
@@ -623,7 +643,7 @@ Dashboard preferences and system configuration will be added here.
 </main>
 
 <footer>
-MindTales AI Production System · Version 1.3
+MindTales AI Production System · Version 1.4
 </footer>
 
 <script>
@@ -638,6 +658,8 @@ function closeMenu(){
  document.getElementById("overlay").classList.remove("show");
 }
 
+/* WORKER INFORMATION AND GOOGLE DOCS LINKS */
+
 const workerDetails = {
 
 research:{
@@ -650,7 +672,8 @@ tasks:[
 "Identify misleading or unsupported information.",
 "Prepare a clear research report for the Story Director."
 ],
-output:"A structured research report with key facts, source references and important findings."
+output:"A structured research report with key facts, source references and important findings.",
+url:"https://docs.google.com/document/d/15i5m-1DFZEABIhhEedGYRF0PGlKvPFDHplXkY6oTYL8/edit?usp=drivesdk"
 },
 
 story:{
@@ -663,7 +686,8 @@ tasks:[
 "Preserve continuity with previous episodes.",
 "Coordinate the story direction with the Scriptwriter."
 ],
-output:"An approved story outline and direction for the episode."
+output:"An approved story outline and direction for the episode.",
+url:"https://docs.google.com/document/d/1lhvF1-Ki7i8iAWwn-olsD1sg1jkdJv7cQKzxDbXaDWk/edit?usp=drivesdk"
 },
 
 script:{
@@ -676,7 +700,8 @@ tasks:[
 "Maintain pacing and audience engagement.",
 "Follow the approved episode outline and Series Bible."
 ],
-output:"A complete script with narration, character dialogue and scene divisions."
+output:"A complete script with narration, character dialogue and scene divisions.",
+url:"https://docs.google.com/document/d/1_50nwFl51UPtYpvU21i3iyXsaO-IenWShhl2bDpkdFw/edit?usp=drivesdk"
 },
 
 storyboard:{
@@ -689,7 +714,8 @@ tasks:[
 "Identify which character speaks each line.",
 "Check scene-to-scene visual continuity."
 ],
-output:"A scene-by-scene storyboard with visual instructions and dialogue attribution."
+output:"A scene-by-scene storyboard with visual instructions and dialogue attribution.",
+url:"https://docs.google.com/document/d/11CqU2Su3g3cNgeVFZcy27PQ-mt9YPwBkcUf6g4iXM3Q/edit?usp=drivesdk"
 },
 
 visual:{
@@ -702,7 +728,8 @@ tasks:[
 "Keep clothing, faces and important visual traits consistent.",
 "Coordinate visual requirements with the Storyboard Worker."
 ],
-output:"Character references, location concepts and ready-to-use visual prompts."
+output:"Character references, location concepts and ready-to-use visual prompts.",
+url:"https://docs.google.com/document/d/1m-n-XW2z_j4WfzvsAam0qlKdN6JgvX8lB9ioWiKwc6Y/edit?usp=drivesdk"
 },
 
 animation:{
@@ -715,7 +742,8 @@ tasks:[
 "Check character identity and movement consistency.",
 "Track generated clips and identify scenes needing regeneration."
 ],
-output:"Animation prompts, clip requirements and a list of approved scene clips."
+output:"Animation prompts, clip requirements and a list of approved scene clips.",
+url:"https://docs.google.com/document/d/1NllGjsfvb2Ku3dz5Dsz1Y6FfT_pD4tGimYSx26cSK8E/edit?usp=drivesdk"
 },
 
 voice:{
@@ -728,7 +756,8 @@ tasks:[
 "Check audio clarity and dialogue timing.",
 "Coordinate audio delivery with the Video Editor."
 ],
-output:"Voiceover plan, audio direction and sound-design notes."
+output:"Voiceover plan, audio direction and sound-design notes.",
+url:"https://docs.google.com/document/d/1mS11cu3y6V9oZ4W8-5AIRhiET6_Hn1HlfujXwDi5tJU/edit?usp=drivesdk"
 },
 
 editor:{
@@ -741,7 +770,8 @@ tasks:[
 "Maintain pacing and visual flow.",
 "Prepare the final video for Quality Control."
 ],
-output:"A complete edited video draft ready for quality review."
+output:"A complete edited video draft ready for quality review.",
+url:"https://docs.google.com/document/d/1utdDXl8ltC-Uo3gnNglLVLJLqvruBtyljNJURCOpQV0/edit?usp=drivesdk"
 },
 
 quality:{
@@ -754,7 +784,8 @@ tasks:[
 "Identify editing problems and missing scenes.",
 "Prepare a quality report with corrections."
 ],
-output:"A quality-control report and a pass or revision recommendation."
+output:"A quality-control report and a pass or revision recommendation.",
+url:"https://docs.google.com/document/d/1Il23vXRb2gYHIP0AmKOgkzjEyVKpxrPZXVGOTUB9TpE/edit?usp=drivesdk"
 },
 
 publishing:{
@@ -767,7 +798,8 @@ tasks:[
 "Organize relevant upload information.",
 "Wait for owner approval before publishing."
 ],
-output:"A publishing package containing title, description and thumbnail direction."
+output:"A publishing package containing title, description and thumbnail direction.",
+url:"https://docs.google.com/document/d/14H5RJtRJJiONSr8d0P5Myfe6wG1m3VfD9w3ygcj8DcE/edit?usp=drivesdk"
 },
 
 growth:{
@@ -780,10 +812,13 @@ tasks:[
 "Suggest future topics and improvements.",
 "Prepare periodic channel performance reports."
 ],
-output:"A channel growth report with evidence-based recommendations."
+output:"A channel growth report with evidence-based recommendations.",
+url:"https://docs.google.com/document/d/1-LCWxinKQCC8KYp7N4EC1QgtgOZYp9E9P_ugYagyMNo/edit?usp=drivesdk"
 }
 
 };
+
+/* OPEN WORKER DETAILS */
 
 function showWorker(workerId){
 
@@ -803,6 +838,11 @@ function showWorker(workerId){
  html+="</ul>";
  html+="<h3>Expected Output</h3>";
  html+="<p>"+worker.output+"</p>";
+
+ html+=
+ '<a class="instructions-btn" href="'+worker.url+
+ '" target="_blank" rel="noopener noreferrer">'+
+ '📄 Open Instructions</a>';
 
  document.getElementById("modalContent").innerHTML=html;
  document.getElementById("workerModal").classList.add("show");
