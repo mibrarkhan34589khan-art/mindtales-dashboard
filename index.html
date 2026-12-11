@@ -154,12 +154,17 @@ h2.section-title{margin:28px 0 14px}
 
 .overlay.show{display:block}
 
+/* INDIVIDUAL WORKER CARDS */
+
 .worker-card{
  background:white;
  border:1px solid #e8edf5;
  border-radius:14px;
  padding:18px;
  box-shadow:0 4px 14px #10264a08;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
 }
 
 .worker-card h3{
@@ -171,7 +176,7 @@ h2.section-title{margin:28px 0 14px}
  color:#66758c;
  font-size:13px;
  line-height:1.6;
- min-height:60px;
+ flex-grow:1;
 }
 
 .worker-number{
@@ -180,7 +185,7 @@ h2.section-title{margin:28px 0 14px}
  font-weight:bold;
 }
 
-.worker-card .status{margin-top:5px}
+.worker-card .status{margin:5px 0 14px}
 
 .worker-heading{
  display:flex;
@@ -200,6 +205,84 @@ h2.section-title{margin:28px 0 14px}
  font-weight:bold;
 }
 
+.details-btn{
+ background:#1765d1;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:10px 15px;
+ font-size:13px;
+ font-weight:bold;
+ cursor:pointer;
+ width:100%;
+}
+
+.details-btn:hover{background:#104da5}
+
+/* WORKER DETAILS POPUP */
+
+.modal-overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:20;
+ padding:18px;
+ align-items:center;
+ justify-content:center;
+}
+
+.modal-overlay.show{display:flex}
+
+.worker-modal{
+ background:white;
+ width:100%;
+ max-width:480px;
+ max-height:85vh;
+ overflow-y:auto;
+ border-radius:16px;
+ padding:23px;
+ box-shadow:0 10px 35px #0003;
+}
+
+.modal-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+}
+
+.modal-top h2{
+ font-size:20px;
+ margin:0;
+}
+
+.modal-close{
+ border:0;
+ background:#edf2fa;
+ color:#17233d;
+ width:34px;
+ height:34px;
+ border-radius:50%;
+ font-size:22px;
+ cursor:pointer;
+}
+
+.worker-modal h3{
+ font-size:15px;
+ margin:22px 0 8px;
+ color:#1765d1;
+}
+
+.worker-modal p,
+.worker-modal li{
+ color:#66758c;
+ font-size:14px;
+ line-height:1.7;
+}
+
+.worker-modal ul{padding-left:20px}
+
 footer{
  text-align:center;
  color:#8491a5;
@@ -215,7 +298,6 @@ footer{
  header{padding:0 12px}
  .container{padding:14px}
  .owner{font-size:10px}
- .worker-card p{min-height:auto}
 }
 </style>
 </head>
@@ -255,17 +337,13 @@ footer{
 <!-- MAIN DASHBOARD -->
 
 <section class="welcome page-section" id="home">
-
 <h2>Welcome to MindTales!</h2>
-
 <p class="muted">
 Your creative production journey starts here.
 Plan stories, coordinate your workflow, review videos
 and manage your production.
 </p>
-
 <span class="status">● Dashboard Prototype</span>
-
 </section>
 
 <h2 class="section-title">Production Control Center</h2>
@@ -313,16 +391,12 @@ and manage your production.
 <!-- AI PRODUCTION MANAGER -->
 
 <section class="panel page-section" id="manager">
-
 <h2>🤖 AI Production Manager</h2>
-
 <p class="muted">
 Central coordination area for the MindTales production workflow.
 Manager integration will be added in a future phase.
 </p>
-
 <span class="status">Setup Pending</span>
-
 </section>
 
 <!-- AI WORKERS -->
@@ -330,7 +404,6 @@ Manager integration will be added in a future phase.
 <section class="panel page-section" id="workers">
 
 <div class="worker-heading">
-
 <div>
 <h2>👥 MindTales AI Workers</h2>
 <p class="muted">
@@ -338,9 +411,7 @@ Your specialized AI production team.
 Each worker has a dedicated responsibility.
 </p>
 </div>
-
 <span class="worker-count">11 TEAM ROLES</span>
-
 </div>
 
 <div class="grid">
@@ -351,6 +422,7 @@ Each worker has a dedicated responsibility.
 <h3>Research Worker</h3>
 <p>Researches video topics, verifies facts, collects reliable sources and prepares research reports.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('research')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -359,6 +431,7 @@ Each worker has a dedicated responsibility.
 <h3>Story Director</h3>
 <p>Plans storytelling, emotional flow, character development and episode continuity.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('story')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -367,6 +440,7 @@ Each worker has a dedicated responsibility.
 <h3>Scriptwriter</h3>
 <p>Creates complete video scripts, narration, character dialogue and storytelling sequences.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('script')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -375,6 +449,7 @@ Each worker has a dedicated responsibility.
 <h3>Storyboard Worker</h3>
 <p>Organizes scenes, camera shots, character positions, visual continuity and dialogue attribution.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('storyboard')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -383,6 +458,7 @@ Each worker has a dedicated responsibility.
 <h3>Visual Designer</h3>
 <p>Develops visual concepts, character references, locations and detailed visual prompts.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('visual')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -391,6 +467,7 @@ Each worker has a dedicated responsibility.
 <h3>Animation Worker</h3>
 <p>Plans animation tools, clip requirements, motion prompts and character consistency checks.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('animation')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -399,6 +476,7 @@ Each worker has a dedicated responsibility.
 <h3>Voice & Audio Worker</h3>
 <p>Plans narration, character voices, audio quality, background music and sound effects.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('voice')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -407,6 +485,7 @@ Each worker has a dedicated responsibility.
 <h3>Video Editor</h3>
 <p>Organizes video clips, voiceovers, transitions, sound effects and final editing.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('editor')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -415,6 +494,7 @@ Each worker has a dedicated responsibility.
 <h3>Quality Controller</h3>
 <p>Checks story accuracy, visuals, audio, character consistency and overall production quality.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('quality')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -423,6 +503,7 @@ Each worker has a dedicated responsibility.
 <h3>Publishing Assistant</h3>
 <p>Prepares thumbnails, titles, descriptions and upload information for owner approval.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('publishing')">View Details</button>
 </div>
 
 <div class="worker-card">
@@ -431,6 +512,7 @@ Each worker has a dedicated responsibility.
 <h3>Growth Strategist</h3>
 <p>Studies YouTube performance, audience engagement, channel analytics and growth opportunities.</p>
 <span class="status">Role Defined</span>
+<button class="details-btn" onclick="showWorker('growth')">View Details</button>
 </div>
 
 </div>
@@ -442,38 +524,44 @@ AI connections and automated task execution will be added separately.
 
 </section>
 
+<!-- WORKER DETAILS POPUP -->
+
+<div class="modal-overlay" id="workerModal" onclick="closeWorkerOutside(event)">
+<div class="worker-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+<div class="modal-top">
+<h2 id="modalTitle">Worker Details</h2>
+<button class="modal-close" onclick="closeWorker()" aria-label="Close">×</button>
+</div>
+
+<div id="modalContent"></div>
+
+</div>
+</div>
+
 <!-- AI BOARDROOM -->
 
 <section class="panel page-section" id="boardroom">
-
 <h2>🏛️ MindTales AI Boardroom</h2>
-
 <p class="muted">
 Meeting room for team discussions, reports, decisions and assigned tasks.
 </p>
-
 <span class="status">Setup Pending</span>
-
 </section>
 
 <!-- SERIES BIBLE -->
 
 <section class="panel page-section" id="bible">
-
 <h2>📚 Master Series Bible</h2>
-
 <p class="muted">
 Store character references, story history, episode continuity and future story plans.
 </p>
-
 <span class="status">Documentation Prepared</span>
-
 </section>
 
 <!-- VIDEO PRODUCTION -->
 
 <section class="panel page-section" id="production">
-
 <h2>🎬 Video Production</h2>
 
 <div class="task">
@@ -500,55 +588,42 @@ Store character references, story history, episode continuity and future story p
 <span>Editing</span>
 <span>Pending</span>
 </div>
-
 </section>
 
 <!-- QUALITY CONTROL -->
 
 <section class="panel page-section" id="quality">
-
 <h2>🛡️ Quality Control & Owner Approval</h2>
-
 <p class="muted">
 Every completed video must pass quality review and receive owner approval before publishing.
 </p>
-
 <span class="status">Owner Approval Required</span>
-
 </section>
 
 <!-- ANALYTICS -->
 
 <section class="panel page-section" id="analytics">
-
 <h2>📊 YouTube Analytics</h2>
-
 <p class="muted">
 Channel performance reports and production metrics will be connected here later.
 </p>
-
 <span class="status">Setup Pending</span>
-
 </section>
 
 <!-- SETTINGS -->
 
 <section class="panel page-section" id="settings">
-
 <h2>⚙️ Settings</h2>
-
 <p class="muted">
 Dashboard preferences and system configuration will be added here.
 </p>
-
 <span class="status">Basic Version</span>
-
 </section>
 
 </main>
 
 <footer>
-MindTales AI Production System · Version 1.2
+MindTales AI Production System · Version 1.3
 </footer>
 
 <script>
@@ -562,6 +637,194 @@ function closeMenu(){
  document.getElementById("sidebar").classList.remove("open");
  document.getElementById("overlay").classList.remove("show");
 }
+
+const workerDetails = {
+
+research:{
+title:"🔍 Research Worker",
+purpose:"The Research Worker prepares reliable information for every MindTales video.",
+tasks:[
+"Find relevant topics and background information.",
+"Collect trustworthy sources and supporting evidence.",
+"Verify facts, dates, names and important claims.",
+"Identify misleading or unsupported information.",
+"Prepare a clear research report for the Story Director."
+],
+output:"A structured research report with key facts, source references and important findings."
+},
+
+story:{
+title:"🎭 Story Director",
+purpose:"The Story Director turns research into a compelling story and protects continuity across episodes.",
+tasks:[
+"Develop the central story idea and narrative structure.",
+"Plan the opening hook, conflict, turning points and ending.",
+"Maintain character personalities and relationships.",
+"Preserve continuity with previous episodes.",
+"Coordinate the story direction with the Scriptwriter."
+],
+output:"An approved story outline and direction for the episode."
+},
+
+script:{
+title:"✍️ Scriptwriter",
+purpose:"The Scriptwriter converts the approved story into a complete video script.",
+tasks:[
+"Write the narration and scene dialogue.",
+"Keep dialogue assigned to the correct character.",
+"Use clear, natural English.",
+"Maintain pacing and audience engagement.",
+"Follow the approved episode outline and Series Bible."
+],
+output:"A complete script with narration, character dialogue and scene divisions."
+},
+
+storyboard:{
+title:"🎞️ Storyboard Worker",
+purpose:"The Storyboard Worker converts the script into a clear visual plan.",
+tasks:[
+"Break the script into scenes and shots.",
+"Describe camera framing and movement.",
+"Specify each character's exact position.",
+"Identify which character speaks each line.",
+"Check scene-to-scene visual continuity."
+],
+output:"A scene-by-scene storyboard with visual instructions and dialogue attribution."
+},
+
+visual:{
+title:"🎨 Visual Designer",
+purpose:"The Visual Designer prepares the visual identity and image prompts for the episode.",
+tasks:[
+"Maintain consistent character reference descriptions.",
+"Prepare locations, backgrounds and visual concepts.",
+"Write detailed image-generation prompts.",
+"Keep clothing, faces and important visual traits consistent.",
+"Coordinate visual requirements with the Storyboard Worker."
+],
+output:"Character references, location concepts and ready-to-use visual prompts."
+},
+
+animation:{
+title:"🎬 Animation Worker",
+purpose:"The Animation Worker plans how approved visual scenes become animated clips.",
+tasks:[
+"Review animation requirements for every scene.",
+"Prepare motion prompts for the selected tools.",
+"Prioritize suitable clip duration and visual quality.",
+"Check character identity and movement consistency.",
+"Track generated clips and identify scenes needing regeneration."
+],
+output:"Animation prompts, clip requirements and a list of approved scene clips."
+},
+
+voice:{
+title:"🎙️ Voice & Audio Worker",
+purpose:"The Voice & Audio Worker plans the narration, character voices and sound design.",
+tasks:[
+"Prepare narration and dialogue voice requirements.",
+"Maintain consistent voice descriptions for recurring characters.",
+"Plan background music and sound effects.",
+"Check audio clarity and dialogue timing.",
+"Coordinate audio delivery with the Video Editor."
+],
+output:"Voiceover plan, audio direction and sound-design notes."
+},
+
+editor:{
+title:"💻 Video Editor",
+purpose:"The Video Editor assembles the approved video and audio elements into a complete production.",
+tasks:[
+"Organize approved clips in scene order.",
+"Synchronize narration and character dialogue.",
+"Add suitable transitions and sound effects.",
+"Maintain pacing and visual flow.",
+"Prepare the final video for Quality Control."
+],
+output:"A complete edited video draft ready for quality review."
+},
+
+quality:{
+title:"🛡️ Quality Controller",
+purpose:"The Quality Controller checks the completed video before it reaches the owner.",
+tasks:[
+"Check factual accuracy and story continuity.",
+"Check character identity and scene consistency.",
+"Review narration, dialogue and audio quality.",
+"Identify editing problems and missing scenes.",
+"Prepare a quality report with corrections."
+],
+output:"A quality-control report and a pass or revision recommendation."
+},
+
+publishing:{
+title:"📤 Publishing Assistant",
+purpose:"The Publishing Assistant prepares the video publishing materials for owner review.",
+tasks:[
+"Prepare suitable video title options.",
+"Draft the video description.",
+"Prepare thumbnail concepts and text.",
+"Organize relevant upload information.",
+"Wait for owner approval before publishing."
+],
+output:"A publishing package containing title, description and thumbnail direction."
+},
+
+growth:{
+title:"📈 Growth Strategist",
+purpose:"The Growth Strategist studies channel performance and recommends improvements.",
+tasks:[
+"Review available YouTube analytics.",
+"Study audience engagement and viewing patterns.",
+"Identify content strengths and weaknesses.",
+"Suggest future topics and improvements.",
+"Prepare periodic channel performance reports."
+],
+output:"A channel growth report with evidence-based recommendations."
+}
+
+};
+
+function showWorker(workerId){
+
+ const worker = workerDetails[workerId];
+
+ if(!worker){return;}
+
+ document.getElementById("modalTitle").textContent=worker.title;
+
+ let html="<p>"+worker.purpose+"</p>";
+ html+="<h3>Main Responsibilities</h3><ul>";
+
+ worker.tasks.forEach(function(task){
+  html+="<li>"+task+"</li>";
+ });
+
+ html+="</ul>";
+ html+="<h3>Expected Output</h3>";
+ html+="<p>"+worker.output+"</p>";
+
+ document.getElementById("modalContent").innerHTML=html;
+ document.getElementById("workerModal").classList.add("show");
+
+}
+
+function closeWorker(){
+ document.getElementById("workerModal").classList.remove("show");
+}
+
+function closeWorkerOutside(event){
+ if(event.target.id==="workerModal"){
+  closeWorker();
+ }
+}
+
+document.addEventListener("keydown",function(event){
+ if(event.key==="Escape"){
+  closeWorker();
+  closeMenu();
+ }
+});
 
 </script>
 
