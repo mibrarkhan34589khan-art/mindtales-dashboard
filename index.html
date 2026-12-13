@@ -1,329 +1,95 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MindTales AI Production Dashboard</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f3f6fc;
- color:#17233d;
-}
-
-header{
- height:70px;
- background:#10264a;
- color:white;
- display:flex;
- align-items:center;
- padding:0 18px;
- gap:15px;
- position:sticky;
- top:0;
- z-index:5;
-}
-
-.menu-btn{
- font-size:26px;
- background:none;
- color:white;
- padding:5px;
- border:0;
- cursor:pointer;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233d}
+header{height:70px;background:#10264a;color:white;display:flex;align-items:center;padding:0 18px;gap:15px;position:sticky;top:0;z-index:5}
+.menu-btn{font-size:26px;background:none;color:white;padding:5px;border:0;cursor:pointer}
 .brand{font-size:20px;font-weight:bold}
 .owner{margin-left:auto;font-size:12px;color:#cbdaf0}
-
-.container{
- max-width:1100px;
- margin:auto;
- padding:20px;
-}
-
-.welcome,.panel,.card{
- background:white;
- border-radius:14px;
- padding:20px;
- margin-bottom:16px;
- box-shadow:0 4px 16px #10264a0b;
-}
-
+.container{max-width:1100px;margin:auto;padding:20px}
+.welcome,.panel,.card{background:white;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #10264a0b}
 .welcome h2{margin-top:0}
-
-.muted{
- color:#66758c;
- line-height:1.6;
-}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
- gap:14px;
-}
-
+.muted{color:#66758c;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .card h3{margin:10px 0}
-
-.card p{
- color:#66758c;
- font-size:14px;
- line-height:1.5;
-}
-
+.card p{color:#66758c;font-size:14px;line-height:1.5}
 .emoji{font-size:28px}
-
-.status{
- display:inline-block;
- background:#e6f7ed;
- color:#168044;
- padding:7px 11px;
- border-radius:20px;
- font-size:12px;
-}
-
+.status{display:inline-block;background:#e6f7ed;color:#168044;padding:7px 11px;border-radius:20px;font-size:12px}
 h2.section-title{margin:28px 0 14px}
-
-.task{
- padding:13px 0;
- border-bottom:1px solid #edf0f5;
- display:flex;
- justify-content:space-between;
- gap:10px;
-}
-
+.task{padding:13px 0;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:10px}
 .task:last-child{border:0}
-
 .page-section{scroll-margin-top:85px}
-
-.sidebar{
- position:fixed;
- top:0;
- left:-290px;
- width:280px;
- height:100%;
- background:#10264a;
- color:white;
- z-index:10;
- padding:20px 14px;
- transition:left .25s;
- overflow-y:auto;
-}
-
+.sidebar{position:fixed;top:0;left:-290px;width:280px;height:100%;background:#10264a;color:white;z-index:10;padding:20px 14px;transition:left .25s;overflow-y:auto}
 .sidebar.open{left:0}
-
-.side-title{
- font-size:19px;
- font-weight:bold;
- padding:10px 8px 20px;
-}
-
-.sidebar a{
- display:block;
- color:#e3edff;
- text-decoration:none;
- padding:13px 12px;
- border-radius:8px;
- margin:3px 0;
- font-size:14px;
-}
-
+.side-title{font-size:19px;font-weight:bold;padding:10px 8px 20px}
+.sidebar a{display:block;color:#e3edff;text-decoration:none;padding:13px 12px;border-radius:8px;margin:3px 0;font-size:14px}
 .sidebar a:hover{background:#244a7e}
-
 .close-row{text-align:right}
-
-.close-btn{
- background:none;
- color:white;
- font-size:25px;
- border:0;
- cursor:pointer;
-}
-
-.overlay{
- display:none;
- position:fixed;
- inset:0;
- background:#0008;
- z-index:9;
-}
-
+.close-btn{background:none;color:white;font-size:25px;border:0;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:9}
 .overlay.show{display:block}
-
-/* INDIVIDUAL WORKER CARDS */
-
-.worker-card{
- background:white;
- border:1px solid #e8edf5;
- border-radius:14px;
- padding:18px;
- box-shadow:0 4px 14px #10264a08;
- display:flex;
- flex-direction:column;
- align-items:flex-start;
-}
-
-.worker-card h3{
- font-size:16px;
- margin:12px 0 8px;
-}
-
-.worker-card p{
- color:#66758c;
- font-size:13px;
- line-height:1.6;
- flex-grow:1;
-}
-
-.worker-number{
- color:#1765d1;
- font-size:12px;
- font-weight:bold;
-}
-
+.worker-card{background:white;border:1px solid #e8edf5;border-radius:14px;padding:18px;box-shadow:0 4px 14px #10264a08;display:flex;flex-direction:column;align-items:flex-start}
+.worker-card h3{font-size:16px;margin:12px 0 8px}
+.worker-card p{color:#66758c;font-size:13px;line-height:1.6;flex-grow:1}
+.worker-number{color:#1765d1;font-size:12px;font-weight:bold}
 .worker-card .status{margin:5px 0 14px}
-
-.worker-heading{
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:10px;
- margin-bottom:16px;
-}
-
-.worker-count{
- background:#eaf2ff;
- color:#1765d1;
- padding:8px 12px;
- border-radius:20px;
- font-size:12px;
- font-weight:bold;
-}
-
-.details-btn{
- background:#1765d1;
- color:white;
- border:0;
- border-radius:8px;
- padding:10px 15px;
- font-size:13px;
- font-weight:bold;
- cursor:pointer;
- width:100%;
-}
-
+.worker-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.worker-count{background:#eaf2ff;color:#1765d1;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.details-btn{background:#1765d1;color:white;border:0;border-radius:8px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;width:100%}
 .details-btn:hover{background:#104da5}
-
-/* WORKER DETAILS POPUP */
-
-.modal-overlay{
- display:none;
- position:fixed;
- inset:0;
- background:#0009;
- z-index:20;
- padding:18px;
- align-items:center;
- justify-content:center;
-}
-
+.modal-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:18px;align-items:center;justify-content:center}
 .modal-overlay.show{display:flex}
-
-.worker-modal{
- background:white;
- width:100%;
- max-width:480px;
- max-height:85vh;
- overflow-y:auto;
- border-radius:16px;
- padding:23px;
- box-shadow:0 10px 35px #0003;
-}
-
-.modal-top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
-}
-
-.modal-top h2{
- font-size:20px;
- margin:0;
-}
-
-.modal-close{
- border:0;
- background:#edf2fa;
- color:#17233d;
- width:34px;
- height:34px;
- border-radius:50%;
- font-size:22px;
- cursor:pointer;
-}
-
-.worker-modal h3{
- font-size:15px;
- margin:22px 0 8px;
- color:#1765d1;
-}
-
-.worker-modal p,
-.worker-modal li{
- color:#66758c;
- font-size:14px;
- line-height:1.7;
-}
-
+.worker-modal{background:white;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:23px;box-shadow:0 10px 35px #0003}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-top h2{font-size:20px;margin:0}
+.modal-close{border:0;background:#edf2fa;color:#17233d;width:34px;height:34px;border-radius:50%;font-size:22px;cursor:pointer}
+.worker-modal h3{font-size:15px;margin:22px 0 8px;color:#1765d1}
+.worker-modal p,.worker-modal li{color:#66758c;font-size:14px;line-height:1.7}
 .worker-modal ul{padding-left:20px}
-
-/* OPEN INSTRUCTIONS BUTTON */
-
-.instructions-btn{
- display:block;
- width:100%;
- margin-top:18px;
- padding:13px 16px;
- border-radius:9px;
- background:#10264a;
- color:white;
- text-align:center;
- text-decoration:none;
- font-size:14px;
- font-weight:bold;
-}
-
-.instructions-btn:hover{
- background:#244a7e;
-}
-
-footer{
- text-align:center;
- color:#8491a5;
- padding:25px;
- font-size:13px;
-}
-
-@media(min-width:850px){
- .sidebar{width:260px}
-}
-
-@media(max-width:600px){
- header{padding:0 12px}
- .container{padding:14px}
- .owner{font-size:10px}
-}
+.instructions-btn{display:block;width:100%;margin-top:18px;padding:13px 16px;border-radius:9px;background:#10264a;color:white;text-align:center;text-decoration:none;font-size:14px;font-weight:bold}
+.instructions-btn:hover{background:#244a7e}
+footer{text-align:center;color:#8491a5;padding:25px;font-size:13px}
+.app-shell{display:none}
+.app-shell.ready{display:block}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f3f6fc}
+.login-card{width:100%;max-width:410px;background:#fff;padding:28px;border-radius:16px;box-shadow:0 8px 30px #10264a14}
+.login-card h1{font-size:23px;color:#10264a;margin:0 0 8px}
+.login-card p{color:#66758c;line-height:1.55;font-size:14px}
+.login-card label{display:block;font-size:13px;font-weight:bold;margin:16px 0 7px}
+.login-card input{width:100%;padding:13px;border:1px solid #d8e0ec;border-radius:9px;font-size:15px}
+.login-card button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:9px;background:#1765d1;color:#fff;font-weight:bold;font-size:15px;cursor:pointer}
+.login-card button:disabled{opacity:.65;cursor:wait}
+.login-message{min-height:20px;color:#b42318;font-size:13px;line-height:1.5;margin-top:12px}
+.login-brand{font-size:32px;margin-bottom:12px}
+@media(min-width:850px){.sidebar{width:260px}}
+@media(max-width:600px){header{padding:0 12px}.container{padding:14px}.owner{font-size:10px}}
 </style>
 </head>
-
 <body>
 
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">🧠</div>
+    <h1>MindTales Owner Login</h1>
+    <p>Sign in with the owner account already created in Supabase. New account registration is not available here.</p>
+    <form id="loginForm">
+      <label for="loginEmail">Owner email</label>
+      <input id="loginEmail" type="email" autocomplete="username" required placeholder="Enter your owner email">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+      <button id="loginButton" type="submit">Sign In</button>
+      <div class="login-message" id="loginMessage" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell" id="appShell">
 <header>
 <button class="menu-btn" onclick="openMenu()" aria-label="Open menu">☰</button>
 <div class="brand">🧠 MindTales</div>
@@ -331,542 +97,305 @@ footer{
 </header>
 
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
-
 <nav class="sidebar" id="sidebar">
-
-<div class="close-row">
-<button class="close-btn" onclick="closeMenu()">×</button>
-</div>
-
-<div class="side-title">MindTales Menu</div>
-
-<a href="#home" onclick="closeMenu()">🏠 Main Dashboard</a>
-<a href="#manager" onclick="closeMenu()">🤖 AI Production Manager</a>
-<a href="#workers" onclick="closeMenu()">👥 AI Workers</a>
-<a href="#boardroom" onclick="closeMenu()">🏛️ AI Boardroom</a>
-<a href="#bible" onclick="closeMenu()">📚 Master Series Bible</a>
-<a href="#production" onclick="closeMenu()">🎬 Video Production</a>
-<a href="#quality" onclick="closeMenu()">🛡️ Quality Control</a>
-<a href="#analytics" onclick="closeMenu()">📊 Analytics</a>
-<a href="#settings" onclick="closeMenu()">⚙️ Settings</a>
-
+  <div class="close-row"><button class="close-btn" onclick="closeMenu()">×</button></div>
+  <div class="side-title">MindTales Menu</div>
+  <a href="#home" onclick="closeMenu()">🏠 Main Dashboard</a>
+  <a href="#manager" onclick="closeMenu()">🤖 AI Production Manager</a>
+  <a href="#workers" onclick="closeMenu()">👥 AI Workers</a>
+  <a href="#boardroom" onclick="closeMenu()">🏛️ AI Boardroom</a>
+  <a href="#bible" onclick="closeMenu()">📚 Master Series Bible</a>
+  <a href="#production" onclick="closeMenu()">🎬 Video Production</a>
+  <a href="#quality" onclick="closeMenu()">🛡️ Quality Control</a>
+  <a href="#analytics" onclick="closeMenu()">📊 Analytics</a>
+  <a href="#settings" onclick="closeMenu()">⚙️ Settings</a>
 </nav>
 
 <main class="container">
-
-<!-- MAIN DASHBOARD -->
-
 <section class="welcome page-section" id="home">
-<h2>Welcome to MindTales!</h2>
-<p class="muted">
-Your creative production journey starts here.
-Plan stories, coordinate your workflow, review videos
-and manage your production.
-</p>
-<span class="status">● Dashboard Prototype</span>
+  <h2>Welcome to MindTales!</h2>
+  <p class="muted">Your creative production journey starts here. Plan stories, coordinate your workflow, review videos and manage your production.</p>
+  <span class="status">● Dashboard Prototype</span>
 </section>
 
 <h2 class="section-title">Production Control Center</h2>
-
 <div class="grid">
-
-<div class="card">
-<div class="emoji">🎬</div>
-<h3>Video Production</h3>
-<p>Manage scripts, scenes, visuals, voiceovers and editing.</p>
+  <div class="card"><div class="emoji">🎬</div><h3>Video Production</h3><p>Manage scripts, scenes, visuals, voiceovers and editing.</p></div>
+  <div class="card"><div class="emoji">🤖</div><h3>AI Workers</h3><p>Access your production team roles and instructions.</p></div>
+  <div class="card"><div class="emoji">🏛️</div><h3>AI Boardroom</h3><p>Organize team meetings, reports and decisions.</p></div>
+  <div class="card"><div class="emoji">📚</div><h3>Series Bible</h3><p>Maintain characters, story continuity and episode plans.</p></div>
+  <div class="card"><div class="emoji">📊</div><h3>Analytics</h3><p>Review channel performance and production progress.</p></div>
+  <div class="card"><div class="emoji">🛡️</div><h3>Quality & Approval</h3><p>Review every completed video before publishing.</p></div>
 </div>
-
-<div class="card">
-<div class="emoji">🤖</div>
-<h3>AI Workers</h3>
-<p>Access your production team roles and instructions.</p>
-</div>
-
-<div class="card">
-<div class="emoji">🏛️</div>
-<h3>AI Boardroom</h3>
-<p>Organize team meetings, reports and decisions.</p>
-</div>
-
-<div class="card">
-<div class="emoji">📚</div>
-<h3>Series Bible</h3>
-<p>Maintain characters, story continuity and episode plans.</p>
-</div>
-
-<div class="card">
-<div class="emoji">📊</div>
-<h3>Analytics</h3>
-<p>Review channel performance and production progress.</p>
-</div>
-
-<div class="card">
-<div class="emoji">🛡️</div>
-<h3>Quality & Approval</h3>
-<p>Review every completed video before publishing.</p>
-</div>
-
-</div>
-
-<!-- AI PRODUCTION MANAGER -->
 
 <section class="panel page-section" id="manager">
-<h2>🤖 AI Production Manager</h2>
-<p class="muted">
-Central coordination area for the MindTales production workflow.
-Manager integration will be added in a future phase.
-</p>
-<span class="status">Setup Pending</span>
+  <h2>🤖 AI Production Manager</h2>
+  <p class="muted">Central coordination area for the MindTales production workflow. Manager integration will be added in a future phase.</p>
+  <span class="status">Setup Pending</span>
 </section>
-
-<!-- AI WORKERS -->
 
 <section class="panel page-section" id="workers">
-
-<div class="worker-heading">
-<div>
-<h2>👥 MindTales AI Workers</h2>
-<p class="muted">
-Your specialized AI production team.
-Each worker has a dedicated responsibility.
-</p>
-</div>
-<span class="worker-count">11 TEAM ROLES</span>
-</div>
-
-<div class="grid">
-
-<div class="worker-card">
-<div class="emoji">🔍</div>
-<div class="worker-number">WORKER 01</div>
-<h3>Research Worker</h3>
-<p>Researches video topics, verifies facts, collects reliable sources and prepares research reports.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('research')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🎭</div>
-<div class="worker-number">WORKER 02</div>
-<h3>Story Director</h3>
-<p>Plans storytelling, emotional flow, character development and episode continuity.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('story')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">✍️</div>
-<div class="worker-number">WORKER 03</div>
-<h3>Scriptwriter</h3>
-<p>Creates complete video scripts, narration, character dialogue and storytelling sequences.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('script')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🎞️</div>
-<div class="worker-number">WORKER 04</div>
-<h3>Storyboard Worker</h3>
-<p>Organizes scenes, camera shots, character positions, visual continuity and dialogue attribution.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('storyboard')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🎨</div>
-<div class="worker-number">WORKER 05</div>
-<h3>Visual Designer</h3>
-<p>Develops visual concepts, character references, locations and detailed visual prompts.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('visual')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🎬</div>
-<div class="worker-number">WORKER 06</div>
-<h3>Animation Worker</h3>
-<p>Plans animation tools, clip requirements, motion prompts and character consistency checks.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('animation')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🎙️</div>
-<div class="worker-number">WORKER 07</div>
-<h3>Voice & Audio Worker</h3>
-<p>Plans narration, character voices, audio quality, background music and sound effects.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('voice')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">💻</div>
-<div class="worker-number">WORKER 08</div>
-<h3>Video Editor</h3>
-<p>Organizes video clips, voiceovers, transitions, sound effects and final editing.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('editor')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">🛡️</div>
-<div class="worker-number">WORKER 09</div>
-<h3>Quality Controller</h3>
-<p>Checks story accuracy, visuals, audio, character consistency and overall production quality.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('quality')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">📤</div>
-<div class="worker-number">WORKER 10</div>
-<h3>Publishing Assistant</h3>
-<p>Prepares thumbnails, titles, descriptions and upload information for owner approval.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('publishing')">View Details</button>
-</div>
-
-<div class="worker-card">
-<div class="emoji">📈</div>
-<div class="worker-number">WORKER 11</div>
-<h3>Growth Strategist</h3>
-<p>Studies YouTube performance, audience engagement, channel analytics and growth opportunities.</p>
-<span class="status">Role Defined</span>
-<button class="details-btn" onclick="showWorker('growth')">View Details</button>
-</div>
-
-</div>
-
-<p class="muted">
-Note: These are currently role profiles.
-AI connections and automated task execution will be added separately.
-</p>
-
+  <div class="worker-heading">
+    <div><h2>👥 MindTales AI Workers</h2><p class="muted">Your specialized AI production team. Each worker has a dedicated responsibility.</p></div>
+    <span class="worker-count">11 TEAM ROLES</span>
+  </div>
+  <div class="grid">
+    <div class="worker-card"><div class="emoji">🔍</div><div class="worker-number">WORKER 01</div><h3>Research Worker</h3><p>Researches video topics, verifies facts, collects reliable sources and prepares research reports.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('research')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🎭</div><div class="worker-number">WORKER 02</div><h3>Story Director</h3><p>Plans storytelling, emotional flow, character development and episode continuity.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('story')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">✍️</div><div class="worker-number">WORKER 03</div><h3>Scriptwriter</h3><p>Creates complete video scripts, narration, character dialogue and storytelling sequences.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('script')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🎞️</div><div class="worker-number">WORKER 04</div><h3>Storyboard Worker</h3><p>Organizes scenes, camera shots, character positions, visual continuity and dialogue attribution.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('storyboard')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🎨</div><div class="worker-number">WORKER 05</div><h3>Visual Designer</h3><p>Develops visual concepts, character references, locations and detailed visual prompts.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('visual')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🎬</div><div class="worker-number">WORKER 06</div><h3>Animation Worker</h3><p>Plans animation tools, clip requirements, motion prompts and character consistency checks.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('animation')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🎙️</div><div class="worker-number">WORKER 07</div><h3>Voice & Audio Worker</h3><p>Plans narration, character voices, audio quality, background music and sound effects.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('voice')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">💻</div><div class="worker-number">WORKER 08</div><h3>Video Editor</h3><p>Organizes video clips, voiceovers, transitions, sound effects and final editing.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('editor')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">🛡️</div><div class="worker-number">WORKER 09</div><h3>Quality Controller</h3><p>Checks story accuracy, visuals, audio, character consistency and overall production quality.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('quality')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">📤</div><div class="worker-number">WORKER 10</div><h3>Publishing Assistant</h3><p>Prepares thumbnails, titles, descriptions and upload information for owner approval.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('publishing')">View Details</button></div>
+    <div class="worker-card"><div class="emoji">📈</div><div class="worker-number">WORKER 11</div><h3>Growth Strategist</h3><p>Studies YouTube performance, audience engagement, channel analytics and growth opportunities.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('growth')">View Details</button></div>
+  </div>
+  <p class="muted">Note: These are currently role profiles. AI connections and automated task execution will be added separately.</p>
 </section>
-
-<!-- WORKER DETAILS POPUP -->
 
 <div class="modal-overlay" id="workerModal" onclick="closeWorkerOutside(event)">
-<div class="worker-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-
-<div class="modal-top">
-<h2 id="modalTitle">Worker Details</h2>
-<button class="modal-close" onclick="closeWorker()" aria-label="Close">×</button>
+  <div class="worker-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-top"><h2 id="modalTitle">Worker Details</h2><button class="modal-close" onclick="closeWorker()" aria-label="Close">×</button></div>
+    <div id="modalContent"></div>
+  </div>
 </div>
-
-<div id="modalContent"></div>
-
-</div>
-</div>
-
-<!-- AI BOARDROOM -->
 
 <section class="panel page-section" id="boardroom">
-<h2>🏛️ MindTales AI Boardroom</h2>
-<p class="muted">
-Meeting room for team discussions, reports, decisions and assigned tasks.
-</p>
-<span class="status">Setup Pending</span>
+  <h2>🏛️ MindTales AI Boardroom</h2>
+  <p class="muted">Meeting room for team discussions, reports, decisions and assigned tasks.</p>
+  <span class="status">Setup Pending</span>
 </section>
-
-<!-- SERIES BIBLE -->
-
 <section class="panel page-section" id="bible">
-<h2>📚 Master Series Bible</h2>
-<p class="muted">
-Store character references, story history, episode continuity and future story plans.
-</p>
-<span class="status">Documentation Prepared</span>
+  <h2>📚 Master Series Bible</h2>
+  <p class="muted">Store character references, story history, episode continuity and future story plans.</p>
+  <span class="status">Documentation Prepared</span>
 </section>
-
-<!-- VIDEO PRODUCTION -->
-
 <section class="panel page-section" id="production">
-<h2>🎬 Video Production</h2>
-
-<div class="task">
-<span>Research & Topic Selection</span>
-<span>Pending</span>
-</div>
-
-<div class="task">
-<span>Story & Script</span>
-<span>Pending</span>
-</div>
-
-<div class="task">
-<span>Storyboard & Visuals</span>
-<span>Pending</span>
-</div>
-
-<div class="task">
-<span>Animation & Voice</span>
-<span>Pending</span>
-</div>
-
-<div class="task">
-<span>Editing</span>
-<span>Pending</span>
-</div>
+  <h2>🎬 Video Production</h2>
+  <div class="task"><span>Research & Topic Selection</span><span>Pending</span></div>
+  <div class="task"><span>Story & Script</span><span>Pending</span></div>
+  <div class="task"><span>Storyboard & Visuals</span><span>Pending</span></div>
+  <div class="task"><span>Animation & Voice</span><span>Pending</span></div>
+  <div class="task"><span>Editing</span><span>Pending</span></div>
 </section>
-
-<!-- QUALITY CONTROL -->
-
 <section class="panel page-section" id="quality">
-<h2>🛡️ Quality Control & Owner Approval</h2>
-<p class="muted">
-Every completed video must pass quality review and receive owner approval before publishing.
-</p>
-<span class="status">Owner Approval Required</span>
+  <h2>🛡️ Quality Control & Owner Approval</h2>
+  <p class="muted">Every completed video must pass quality review and receive owner approval before publishing.</p>
+  <span class="status">Owner Approval Required</span>
 </section>
-
-<!-- ANALYTICS -->
-
 <section class="panel page-section" id="analytics">
-<h2>📊 YouTube Analytics</h2>
-<p class="muted">
-Channel performance reports and production metrics will be connected here later.
-</p>
-<span class="status">Setup Pending</span>
+  <h2>📊 YouTube Analytics</h2>
+  <p class="muted">Channel performance reports and production metrics will be connected here later.</p>
+  <span class="status">Setup Pending</span>
 </section>
-
-<!-- SETTINGS -->
-
 <section class="panel page-section" id="settings">
-<h2>⚙️ Settings</h2>
-<p class="muted">
-Dashboard preferences and system configuration will be added here.
-</p>
-<span class="status">Basic Version</span>
+  <h2>⚙️ Settings</h2>
+  <p class="muted">Dashboard preferences and system configuration will be added here.</p>
+  <span class="status">Basic Version</span>
 </section>
-
 </main>
 
-<footer>
-MindTales AI Production System · Version 1.4
-</footer>
+<footer>MindTales AI Production System · Version 1.5</footer>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://fgxjlltaqbovjihjhtxe.supabase.co";
 
+/* Replace the placeholder below with your existing Supabase Publishable Key. */
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_U4tWDWzKM3GA5pQvRgTMGA_hH3gOxQuASTE";
+
+const BACKEND_URL = "https://mindtales-backend.mibrarkhan34589khan.workers.dev";
+let supabaseClient = null;
+
+function setLoginMessage(message,isError=true){
+  const el=document.getElementById("loginMessage");
+  el.textContent=message||"";
+  el.style.color=isError?"#b42318":"#168044";
+}
+function showDashboard(){
+  document.getElementById("loginScreen").style.display="none";
+  document.getElementById("appShell").classList.add("ready");
+}
+function showLogin(){
+  document.getElementById("appShell").classList.remove("ready");
+  document.getElementById("loginScreen").style.display="flex";
+}
 function openMenu(){
- document.getElementById("sidebar").classList.add("open");
- document.getElementById("overlay").classList.add("show");
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("overlay").classList.add("show");
 }
-
 function closeMenu(){
- document.getElementById("sidebar").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
 }
 
-/* WORKER INFORMATION AND GOOGLE DOCS LINKS */
+async function backendRequest(path,options={}){
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!session)throw new Error("Please sign in first.");
+  const response=await fetch(BACKEND_URL+path,{
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      ...(options.headers||{}),
+      "Authorization":"Bearer "+session.access_token
+    }
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Backend request failed ("+response.status+").");
+  return result;
+}
 
-const workerDetails = {
+document.getElementById("loginForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  const button=document.getElementById("loginButton");
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!supabaseClient){
+    setLoginMessage("Supabase did not load. Check your internet connection and reload this page.");
+    return;
+  }
+  button.disabled=true;
+  button.textContent="Signing in...";
+  setLoginMessage("",false);
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!data.session)throw new Error("Login did not return a session. Please try again.");
+    showDashboard();
+  }catch(error){
+    setLoginMessage(error.message||"Sign-in failed. Please check your details.");
+  }finally{
+    button.disabled=false;
+    button.textContent="Sign In";
+  }
+});
 
+async function initializeOwnerLogin(){
+  if(!window.supabase||!window.supabase.createClient){
+    setLoginMessage("The authentication library could not load. Check your internet connection and reload.");
+    return;
+  }
+  if(!SUPABASE_PUBLISHABLE_KEY||SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR_")){
+    setLoginMessage("Setup needed: add your existing Supabase Publishable Key in the configuration near the bottom of this file.");
+    return;
+  }
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+    auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
+  });
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error){
+    setLoginMessage("Could not restore your login session: "+error.message);
+    return;
+  }
+  if(session)showDashboard();
+  else showLogin();
+  supabaseClient.auth.onAuthStateChange((event,newSession)=>{
+    if(event==="SIGNED_OUT"||!newSession)showLogin();
+    else showDashboard();
+  });
+}
+
+const workerDetails={
 research:{
 title:"🔍 Research Worker",
 purpose:"The Research Worker prepares reliable information for every MindTales video.",
-tasks:[
-"Find relevant topics and background information.",
-"Collect trustworthy sources and supporting evidence.",
-"Verify facts, dates, names and important claims.",
-"Identify misleading or unsupported information.",
-"Prepare a clear research report for the Story Director."
-],
+tasks:["Find relevant topics and background information.","Collect trustworthy sources and supporting evidence.","Verify facts, dates, names and important claims.","Identify misleading or unsupported information.","Prepare a clear research report for the Story Director."],
 output:"A structured research report with key facts, source references and important findings.",
 url:"https://docs.google.com/document/d/15i5m-1DFZEABIhhEedGYRF0PGlKvPFDHplXkY6oTYL8/edit?usp=drivesdk"
 },
-
 story:{
 title:"🎭 Story Director",
 purpose:"The Story Director turns research into a compelling story and protects continuity across episodes.",
-tasks:[
-"Develop the central story idea and narrative structure.",
-"Plan the opening hook, conflict, turning points and ending.",
-"Maintain character personalities and relationships.",
-"Preserve continuity with previous episodes.",
-"Coordinate the story direction with the Scriptwriter."
-],
+tasks:["Develop the central story idea and narrative structure.","Plan the opening hook, conflict, turning points and ending.","Maintain character personalities and relationships.","Preserve continuity with previous episodes.","Coordinate the story direction with the Scriptwriter."],
 output:"An approved story outline and direction for the episode.",
 url:"https://docs.google.com/document/d/1lhvF1-Ki7i8iAWwn-olsD1sg1jkdJv7cQKzxDbXaDWk/edit?usp=drivesdk"
 },
-
 script:{
 title:"✍️ Scriptwriter",
 purpose:"The Scriptwriter converts the approved story into a complete video script.",
-tasks:[
-"Write the narration and scene dialogue.",
-"Keep dialogue assigned to the correct character.",
-"Use clear, natural English.",
-"Maintain pacing and audience engagement.",
-"Follow the approved episode outline and Series Bible."
-],
+tasks:["Write the narration and scene dialogue.","Keep dialogue assigned to the correct character.","Use clear, natural English.","Maintain pacing and audience engagement.","Follow the approved episode outline and Series Bible."],
 output:"A complete script with narration, character dialogue and scene divisions.",
 url:"https://docs.google.com/document/d/1_50nwFl51UPtYpvU21i3iyXsaO-IenWShhl2bDpkdFw/edit?usp=drivesdk"
 },
-
 storyboard:{
 title:"🎞️ Storyboard Worker",
 purpose:"The Storyboard Worker converts the script into a clear visual plan.",
-tasks:[
-"Break the script into scenes and shots.",
-"Describe camera framing and movement.",
-"Specify each character's exact position.",
-"Identify which character speaks each line.",
-"Check scene-to-scene visual continuity."
-],
+tasks:["Break the script into scenes and shots.","Describe camera framing and movement.","Specify each character's exact position.","Identify which character speaks each line.","Check scene-to-scene visual continuity."],
 output:"A scene-by-scene storyboard with visual instructions and dialogue attribution.",
 url:"https://docs.google.com/document/d/11CqU2Su3g3cNgeVFZcy27PQ-mt9YPwBkcUf6g4iXM3Q/edit?usp=drivesdk"
 },
-
 visual:{
 title:"🎨 Visual Designer",
 purpose:"The Visual Designer prepares the visual identity and image prompts for the episode.",
-tasks:[
-"Maintain consistent character reference descriptions.",
-"Prepare locations, backgrounds and visual concepts.",
-"Write detailed image-generation prompts.",
-"Keep clothing, faces and important visual traits consistent.",
-"Coordinate visual requirements with the Storyboard Worker."
-],
+tasks:["Maintain consistent character reference descriptions.","Prepare locations, backgrounds and visual concepts.","Write detailed image-generation prompts.","Keep clothing, faces and important visual traits consistent.","Coordinate visual requirements with the Storyboard Worker."],
 output:"Character references, location concepts and ready-to-use visual prompts.",
 url:"https://docs.google.com/document/d/1m-n-XW2z_j4WfzvsAam0qlKdN6JgvX8lB9ioWiKwc6Y/edit?usp=drivesdk"
 },
-
 animation:{
 title:"🎬 Animation Worker",
 purpose:"The Animation Worker plans how approved visual scenes become animated clips.",
-tasks:[
-"Review animation requirements for every scene.",
-"Prepare motion prompts for the selected tools.",
-"Prioritize suitable clip duration and visual quality.",
-"Check character identity and movement consistency.",
-"Track generated clips and identify scenes needing regeneration."
-],
+tasks:["Review animation requirements for every scene.","Prepare motion prompts for the selected tools.","Prioritize suitable clip duration and visual quality.","Check character identity and movement consistency.","Track generated clips and identify scenes needing regeneration."],
 output:"Animation prompts, clip requirements and a list of approved scene clips.",
 url:"https://docs.google.com/document/d/1NllGjsfvb2Ku3dz5Dsz1Y6FfT_pD4tGimYSx26cSK8E/edit?usp=drivesdk"
 },
-
 voice:{
 title:"🎙️ Voice & Audio Worker",
 purpose:"The Voice & Audio Worker plans the narration, character voices and sound design.",
-tasks:[
-"Prepare narration and dialogue voice requirements.",
-"Maintain consistent voice descriptions for recurring characters.",
-"Plan background music and sound effects.",
-"Check audio clarity and dialogue timing.",
-"Coordinate audio delivery with the Video Editor."
-],
+tasks:["Prepare narration and dialogue voice requirements.","Maintain consistent voice descriptions for recurring characters.","Plan background music and sound effects.","Check audio clarity and dialogue timing.","Coordinate audio delivery with the Video Editor."],
 output:"Voiceover plan, audio direction and sound-design notes.",
 url:"https://docs.google.com/document/d/1mS11cu3y6V9oZ4W8-5AIRhiET6_Hn1HlfujXwDi5tJU/edit?usp=drivesdk"
 },
-
 editor:{
 title:"💻 Video Editor",
 purpose:"The Video Editor assembles the approved video and audio elements into a complete production.",
-tasks:[
-"Organize approved clips in scene order.",
-"Synchronize narration and character dialogue.",
-"Add suitable transitions and sound effects.",
-"Maintain pacing and visual flow.",
-"Prepare the final video for Quality Control."
-],
+tasks:["Organize approved clips in scene order.","Synchronize narration and character dialogue.","Add suitable transitions and sound effects.","Maintain pacing and visual flow.","Prepare the final video for Quality Control."],
 output:"A complete edited video draft ready for quality review.",
 url:"https://docs.google.com/document/d/1utdDXl8ltC-Uo3gnNglLVLJLqvruBtyljNJURCOpQV0/edit?usp=drivesdk"
 },
-
 quality:{
 title:"🛡️ Quality Controller",
 purpose:"The Quality Controller checks the completed video before it reaches the owner.",
-tasks:[
-"Check factual accuracy and story continuity.",
-"Check character identity and scene consistency.",
-"Review narration, dialogue and audio quality.",
-"Identify editing problems and missing scenes.",
-"Prepare a quality report with corrections."
-],
+tasks:["Check factual accuracy and story continuity.","Check character identity and scene consistency.","Review narration, dialogue and audio quality.","Identify editing problems and missing scenes.","Prepare a quality report with corrections."],
 output:"A quality-control report and a pass or revision recommendation.",
 url:"https://docs.google.com/document/d/1Il23vXRb2gYHIP0AmKOgkzjEyVKpxrPZXVGOTUB9TpE/edit?usp=drivesdk"
 },
-
 publishing:{
 title:"📤 Publishing Assistant",
 purpose:"The Publishing Assistant prepares the video publishing materials for owner review.",
-tasks:[
-"Prepare suitable video title options.",
-"Draft the video description.",
-"Prepare thumbnail concepts and text.",
-"Organize relevant upload information.",
-"Wait for owner approval before publishing."
-],
+tasks:["Prepare suitable video title options.","Draft the video description.","Prepare thumbnail concepts and text.","Organize relevant upload information.","Wait for owner approval before publishing."],
 output:"A publishing package containing title, description and thumbnail direction.",
 url:"https://docs.google.com/document/d/14H5RJtRJJiONSr8d0P5Myfe6wG1m3VfD9w3ygcj8DcE/edit?usp=drivesdk"
 },
-
 growth:{
 title:"📈 Growth Strategist",
 purpose:"The Growth Strategist studies channel performance and recommends improvements.",
-tasks:[
-"Review available YouTube analytics.",
-"Study audience engagement and viewing patterns.",
-"Identify content strengths and weaknesses.",
-"Suggest future topics and improvements.",
-"Prepare periodic channel performance reports."
-],
+tasks:["Review available YouTube analytics.","Study audience engagement and viewing patterns.","Identify content strengths and weaknesses.","Suggest future topics and improvements.","Prepare periodic channel performance reports."],
 output:"A channel growth report with evidence-based recommendations.",
 url:"https://docs.google.com/document/d/1-LCWxinKQCC8KYp7N4EC1QgtgOZYp9E9P_ugYagyMNo/edit?usp=drivesdk"
 }
-
 };
 
-/* OPEN WORKER DETAILS */
-
 function showWorker(workerId){
-
- const worker = workerDetails[workerId];
-
- if(!worker){return;}
-
- document.getElementById("modalTitle").textContent=worker.title;
-
- let html="<p>"+worker.purpose+"</p>";
- html+="<h3>Main Responsibilities</h3><ul>";
-
- worker.tasks.forEach(function(task){
-  html+="<li>"+task+"</li>";
- });
-
- html+="</ul>";
- html+="<h3>Expected Output</h3>";
- html+="<p>"+worker.output+"</p>";
-
- html+=
- '<a class="instructions-btn" href="'+worker.url+
- '" target="_blank" rel="noopener noreferrer">'+
- '📄 Open Instructions</a>';
-
- document.getElementById("modalContent").innerHTML=html;
- document.getElementById("workerModal").classList.add("show");
-
+  const worker=workerDetails[workerId];
+  if(!worker)return;
+  document.getElementById("modalTitle").textContent=worker.title;
+  let html="<p>"+worker.purpose+"</p><h3>Main Responsibilities</h3><ul>";
+  worker.tasks.forEach(task=>{html+="<li>"+task+"</li>";});
+  html+="</ul><h3>Expected Output</h3><p>"+worker.output+"</p>";
+  html+='<a class="instructions-btn" href="'+worker.url+'" target="_blank" rel="noopener noreferrer">📄 Open Instructions</a>';
+  document.getElementById("modalContent").innerHTML=html;
+  document.getElementById("workerModal").classList.add("show");
 }
-
-function closeWorker(){
- document.getElementById("workerModal").classList.remove("show");
-}
-
-function closeWorkerOutside(event){
- if(event.target.id==="workerModal"){
-  closeWorker();
- }
-}
-
+function closeWorker(){document.getElementById("workerModal").classList.remove("show");}
+function closeWorkerOutside(event){if(event.target.id==="workerModal")closeWorker();}
 document.addEventListener("keydown",function(event){
- if(event.key==="Escape"){
-  closeWorker();
-  closeMenu();
- }
+  if(event.key==="Escape"){closeWorker();closeMenu();}
 });
-
+initializeOwnerLogin();
 </script>
-
 </body>
 </html>
