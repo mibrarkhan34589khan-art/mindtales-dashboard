@@ -6,95 +6,157 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MindTales AI Production Dashboard</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233d}
-header{height:70px;background:#10264a;color:#fff;display:flex;align-items:center;padding:0 18px;gap:15px;position:sticky;top:0;z-index:5}
-.menu-btn{font-size:26px;background:none;color:#fff;padding:5px;border:0;cursor:pointer}.brand{font-size:20px;font-weight:bold}.owner{margin-left:auto;font-size:12px;color:#cbdaf0}
-.container{max-width:1100px;margin:auto;padding:20px}.welcome,.panel,.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #10264a0b}
-.welcome h2{margin-top:0}.muted{color:#66758c;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.card h3{margin:10px 0}.card p{color:#66758c;font-size:14px;line-height:1.5}.emoji{font-size:28px}.status{display:inline-block;background:#e6f7ed;color:#168044;padding:7px 11px;border-radius:20px;font-size:12px}
-h2.section-title{margin:28px 0 14px}.task{padding:13px 0;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:10px}.task:last-child{border:0}
-.page-section{scroll-margin-top:85px}.sidebar{position:fixed;top:0;left:-290px;width:280px;height:100%;background:#10264a;color:#fff;z-index:10;padding:20px 14px;transition:left .25s;overflow-y:auto}
-.sidebar.open{left:0}.side-title{font-size:19px;font-weight:bold;padding:10px 8px 20px}.sidebar a{display:block;color:#e3edff;text-decoration:none;padding:13px 12px;border-radius:8px;margin:3px 0;font-size:14px}.sidebar a:hover{background:#244a7e}
-.close-row{text-align:right}.close-btn{background:none;color:#fff;font-size:25px;border:0;cursor:pointer}.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:9}.overlay.show{display:block}
-.worker-card{background:#fff;border:1px solid #e8edf5;border-radius:14px;padding:18px;box-shadow:0 4px 14px #10264a08;display:flex;flex-direction:column;align-items:flex-start}
-.worker-card h3{font-size:16px;margin:12px 0 8px}.worker-card p{color:#66758c;font-size:13px;line-height:1.6;flex-grow:1}.worker-number{color:#1765d1;font-size:12px;font-weight:bold}
-.worker-card .status{margin:5px 0 14px}.worker-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233d}
+header{height:70px;background:#10264a;color:white;display:flex;align-items:center;padding:0 18px;gap:15px;position:sticky;top:0;z-index:5}
+.menu-btn{font-size:26px;background:none;color:white;padding:5px;border:0;cursor:pointer}
+.brand{font-size:20px;font-weight:bold}.owner{margin-left:auto;font-size:12px;color:#cbdaf0}
+.container{max-width:1100px;margin:auto;padding:20px}
+.welcome,.panel,.card{background:white;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #10264a0b}
+.muted{color:#66758c;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card h3{margin:10px 0}.card p{color:#66758c;font-size:14px;line-height:1.5}
+.emoji{font-size:28px}.status{display:inline-block;background:#e6f7ed;color:#168044;padding:7px 11px;border-radius:20px;font-size:12px}
+h2.section-title{margin:28px 0 14px}.task{padding:13px 0;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:10px}
+.page-section{scroll-margin-top:85px}
+.sidebar{position:fixed;top:0;left:-290px;width:280px;height:100%;background:#10264a;color:white;z-index:10;padding:20px 14px;transition:left .25s;overflow-y:auto}
+.sidebar.open{left:0}.side-title{font-size:19px;font-weight:bold;padding:10px 8px 20px}
+.sidebar a{display:block;color:#e3edff;text-decoration:none;padding:13px 12px;border-radius:8px;margin:3px 0;font-size:14px}
+.sidebar a:hover{background:#244a7e}.close-row{text-align:right}
+.close-btn{background:none;color:white;font-size:25px;border:0;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:9}.overlay.show{display:block}
+.worker-card{background:white;border:1px solid #e8edf5;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:flex-start}
+.worker-card h3{font-size:16px;margin:12px 0 8px}.worker-card p{color:#66758c;font-size:13px;line-height:1.6;flex-grow:1}
+.worker-number{color:#1765d1;font-size:12px;font-weight:bold}
+.worker-card .status{margin:5px 0 14px}
+.worker-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .worker-count{background:#eaf2ff;color:#1765d1;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}
-.details-btn{background:#1765d1;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;width:100%}
-.modal-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:18px;align-items:center;justify-content:center}.modal-overlay.show{display:flex}
-.worker-modal{background:#fff;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:23px;box-shadow:0 10px 35px #0003}
-.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.modal-top h2{font-size:20px;margin:0}.modal-close{border:0;background:#edf2fa;color:#17233d;width:34px;height:34px;border-radius:50%;font-size:22px;cursor:pointer}
-.worker-modal h3{font-size:15px;margin:22px 0 8px;color:#1765d1}.worker-modal p,.worker-modal li{color:#66758c;font-size:14px;line-height:1.7}.worker-modal ul{padding-left:20px}
-.instructions-btn{display:block;width:100%;margin-top:18px;padding:13px 16px;border-radius:9px;background:#10264a;color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:bold}
-.app-shell{display:none}.app-shell.ready{display:block}.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f3f6fc}
-.login-card{width:100%;max-width:410px;background:#fff;padding:28px;border-radius:16px;box-shadow:0 8px 30px #10264a14}.login-card h1{font-size:23px;color:#10264a;margin:0 0 8px}
-.login-card p{color:#66758c;line-height:1.55;font-size:14px}.login-card label{display:block;font-size:13px;font-weight:bold;margin:16px 0 7px}
-.login-card input{width:100%;padding:13px;border:1px solid #d8e0ec;border-radius:9px;font-size:15px}.login-card button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:9px;background:#1765d1;color:#fff;font-weight:bold;font-size:15px;cursor:pointer}
-.login-card button:disabled{opacity:.65;cursor:wait}.login-message{min-height:20px;color:#b42318;font-size:13px;line-height:1.5;margin-top:12px}.login-brand{font-size:32px;margin-bottom:12px}
-.text-link{display:block;margin-top:15px;text-align:center;color:#1765d1;font-size:13px;text-decoration:none}.hidden{display:none!important}
-button,select,textarea{font-family:Arial,sans-serif}.boardroom-chat{display:flex;flex-direction:column;gap:12px;margin-top:18px}
-.boardroom-chat label{font-size:14px}.boardroom-chat select,.boardroom-chat textarea{width:100%;padding:13px;border:1px solid #d8e0ec;border-radius:9px;font-size:15px;background:#fff;color:#17233d}
-.boardroom-chat textarea{min-height:105px;resize:vertical}.boardroom-send{background:#1765d1;color:#fff;border:0;border-radius:9px;padding:14px 18px;font-weight:bold;font-size:15px;cursor:pointer;width:100%}
-.boardroom-send:disabled{opacity:.6;cursor:wait}.boardroom-status{font-size:13px;color:#66758c;line-height:1.5;overflow-wrap:anywhere}
+.details-btn{background:#1765d1;color:white;border:0;border-radius:8px;padding:10px 15px;font-size:13px;font-weight:bold;cursor:pointer;width:100%}
+.modal-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:20;padding:18px;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}.worker-modal{background:white;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;border-radius:16px;padding:23px}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-top h2{font-size:20px;margin:0}.modal-close{border:0;background:#edf2fa;color:#17233d;width:34px;height:34px;border-radius:50%;font-size:22px;cursor:pointer}
+.worker-modal h3{font-size:15px;margin:22px 0 8px;color:#1765d1}
+.worker-modal p,.worker-modal li{color:#66758c;font-size:14px;line-height:1.7}
+.worker-modal ul{padding-left:20px}
+.instructions-btn{display:block;width:100%;margin-top:18px;padding:13px 16px;border-radius:9px;background:#10264a;color:white;text-align:center;text-decoration:none;font-size:14px;font-weight:bold}
+.app-shell{display:none}.app-shell.ready{display:block}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f3f6fc}
+.login-card{width:100%;max-width:410px;background:white;padding:28px;border-radius:16px;box-shadow:0 8px 30px #10264a14}
+.login-card h1{font-size:23px;color:#10264a;margin:0 0 8px}
+.login-card p{color:#66758c;line-height:1.55;font-size:14px}
+.login-card label{display:block;font-size:13px;font-weight:bold;margin:16px 0 7px}
+.login-card input{width:100%;padding:13px;border:1px solid #d8e0ec;border-radius:9px;font-size:15px}
+.login-card button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:9px;background:#1765d1;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+.login-card button:disabled{opacity:.65}.login-message{min-height:20px;color:#b42318;font-size:13px;line-height:1.5;margin-top:12px}
+.login-brand{font-size:32px;margin-bottom:12px}.text-link{display:block;margin-top:15px;text-align:center;color:#1765d1;font-size:13px;text-decoration:none}
+.hidden{display:none!important}
+button,select,textarea{font-family:Arial,sans-serif}
+.boardroom-chat{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.boardroom-chat label{font-size:14px}
+.boardroom-chat select,.boardroom-chat textarea{width:100%;padding:13px;border:1px solid #d8e0ec;border-radius:9px;font-size:15px;background:white;color:#17233d}
+.boardroom-chat textarea{min-height:105px;resize:vertical}
+.boardroom-send{background:#1765d1;color:white;border:0;border-radius:9px;padding:14px 18px;font-weight:bold;font-size:15px;cursor:pointer;width:100%}
+.boardroom-send:disabled{opacity:.6}
+.boardroom-status{font-size:13px;color:#66758c;line-height:1.5;overflow-wrap:anywhere}
 .boardroom-messages{background:#f5f7fb;border:1px solid #e5eaf2;border-radius:12px;padding:12px;min-height:70px;max-height:350px;overflow-y:auto}
-.boardroom-message{background:#fff;border:1px solid #e5eaf2;border-radius:10px;padding:12px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px}
-.boardroom-message:last-child{margin-bottom:0}.boardroom-message strong{display:block;margin-bottom:7px;color:#1765d1}
+.boardroom-message{background:white;border:1px solid #e5eaf2;border-radius:10px;padding:12px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:14px}
+.boardroom-message:last-child{margin-bottom:0}
+.boardroom-message strong{display:block;margin-bottom:7px;color:#1765d1}
 .boardroom-clear{background:#edf2fa;color:#17233d;border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
 .meeting-box{border:1px solid #dce5f2;border-radius:14px;padding:16px;background:#f8faff;margin-top:18px}
 .meeting-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.meeting-btn{border:0;border-radius:9px;padding:13px 10px;background:#1765d1;color:#fff;font-weight:bold;cursor:pointer}.meeting-btn.secondary{background:#10264a}.meeting-btn.stop{background:#b42318}.meeting-btn:disabled{opacity:.45;cursor:not-allowed}
+.meeting-btn{border:0;border-radius:9px;padding:13px 10px;background:#1765d1;color:white;font-weight:bold;cursor:pointer}
+.meeting-btn.secondary{background:#10264a}.meeting-btn.stop{background:#b42318}
+.meeting-btn:disabled{opacity:.45;cursor:not-allowed}
 .meeting-worker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:14px 0}
-.meeting-worker{background:#fff;border:2px solid #e0e7f1;border-radius:10px;padding:12px 9px;text-align:center;cursor:pointer;min-height:85px}
-.meeting-worker strong{display:block;font-size:12px;margin-top:6px}.meeting-worker small{display:block;color:#66758c;margin-top:5px;font-size:11px}
-.meeting-worker.active{border-color:#1765d1;background:#eaf2ff}.meeting-worker.speaking{border-color:#168044;background:#e6f7ed}
-.meeting-status{padding:12px;background:#fff;border-radius:9px;border:1px solid #e1e8f2;font-size:13px;line-height:1.6;color:#33445f}
-.mic-indicator{font-size:32px;text-align:center;margin:8px}.voice-note{font-size:12px;color:#66758c;line-height:1.6}
-footer{text-align:center;color:#7a879b;padding:20px;font-size:12px}@media(min-width:850px){.sidebar{width:260px}}@media(max-width:600px){header{padding:0 12px}.container{padding:14px}.owner{font-size:10px}.login-card{padding:22px}}
+.meeting-worker{background:white;border:2px solid #e0e7f1;border-radius:10px;padding:12px 9px;text-align:center;cursor:pointer;min-height:85px}
+.meeting-worker strong{display:block;font-size:12px;margin-top:6px}
+.meeting-worker small{display:block;color:#66758c;margin-top:5px;font-size:11px}
+.meeting-worker.active{border-color:#1765d1;background:#eaf2ff}
+.meeting-worker.speaking{border-color:#168044;background:#e6f7ed}
+.meeting-status{padding:12px;background:white;border-radius:9px;border:1px solid #e1e8f2;font-size:13px;line-height:1.6;color:#33445f}
+.mic-indicator{font-size:32px;text-align:center;margin:8px}
+.voice-note{font-size:12px;color:#66758c;line-height:1.6}
+.log-item{background:white;border:1px solid #e5eaf2;border-radius:9px;padding:11px;margin:8px 0;font-size:13px;line-height:1.5}
+.log-item strong{color:#1765d1}
+footer{text-align:center;color:#7a879b;padding:20px;font-size:12px}
+@media(min-width:850px){.sidebar{width:260px}}
+@media(max-width:600px){header{padding:0 12px}.container{padding:14px}.owner{font-size:10px}.login-card{padding:22px}}
 </style>
 </head>
 <body>
+
 <div class="login-screen" id="loginScreen">
-  <div class="login-card" id="signInCard"><div class="login-brand">🧠</div><h1>MindTales Owner Login</h1>
-    <p>Sign in with the owner account already created in Supabase. New account registration is not available here.</p>
-    <form id="loginForm">
-      <label for="loginEmail">Owner email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Enter your owner email">
-      <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
-      <button id="loginButton" type="submit">Sign In</button><div class="login-message" id="loginMessage" role="status" aria-live="polite"></div>
-    </form><a href="#" class="text-link" id="forgotPasswordLink">Forgot password? Send a recovery email</a>
-  </div>
-  <div class="login-card hidden" id="passwordUpdateCard"><div class="login-brand">🔐</div><h1>Create a New Password</h1>
-    <p>Enter a new password for your MindTales owner account. Use at least 8 characters.</p>
-    <form id="passwordUpdateForm">
-      <label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter new password">
-      <label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter the same password again">
-      <button id="updatePasswordButton" type="submit">Save New Password</button><div class="login-message" id="passwordUpdateMessage" role="status" aria-live="polite"></div>
-    </form>
-  </div>
+<div class="login-card" id="signInCard">
+<div class="login-brand">🧠</div><h1>MindTales Owner Login</h1>
+<p>Sign in with the owner account already created in Supabase. New account registration is not available here.</p>
+<form id="loginForm">
+<label for="loginEmail">Owner email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Enter your owner email">
+<label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+<button id="loginButton" type="submit">Sign In</button>
+<div class="login-message" id="loginMessage" role="status" aria-live="polite"></div>
+</form>
+<a href="#" class="text-link" id="forgotPasswordLink">Forgot password? Send a recovery email</a>
+</div>
+<div class="login-card hidden" id="passwordUpdateCard">
+<div class="login-brand">🔐</div><h1>Create a New Password</h1>
+<p>Enter a new password for your MindTales owner account. Use at least 8 characters.</p>
+<form id="passwordUpdateForm">
+<label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button id="updatePasswordButton" type="submit">Save New Password</button>
+<div class="login-message" id="passwordUpdateMessage" role="status" aria-live="polite"></div>
+</form>
+</div>
 </div>
 
 <div class="app-shell" id="appShell">
 <header><button class="menu-btn" onclick="openMenu()" aria-label="Open menu">☰</button><div class="brand">🧠 MindTales</div><div class="owner">OWNER WORKSPACE</div></header>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
-<nav class="sidebar" id="sidebar"><div class="close-row"><button class="close-btn" onclick="closeMenu()">×</button></div><div class="side-title">MindTales Menu</div>
-<a href="#home" onclick="closeMenu()">🏠 Main Dashboard</a><a href="#manager" onclick="closeMenu()">🤖 AI Production Manager</a><a href="#workers" onclick="closeMenu()">👥 AI Workers</a>
-<a href="#boardroom" onclick="closeMenu()">🏛️ AI Boardroom Meeting</a><a href="#bible" onclick="closeMenu()">📚 Master Series Bible</a><a href="#production" onclick="closeMenu()">🎬 Video Production</a>
-<a href="#quality" onclick="closeMenu()">🛡️ Quality Control</a><a href="#analytics" onclick="closeMenu()">📊 Analytics</a><a href="#settings" onclick="closeMenu()">⚙️ Settings</a></nav>
+<nav class="sidebar" id="sidebar">
+<div class="close-row"><button class="close-btn" onclick="closeMenu()">×</button></div>
+<div class="side-title">MindTales Menu</div>
+<a href="#home" onclick="closeMenu()">🏠 Main Dashboard</a>
+<a href="#manager" onclick="closeMenu()">🤖 AI Production Manager</a>
+<a href="#workers" onclick="closeMenu()">👥 AI Workers</a>
+<a href="#boardroom" onclick="closeMenu()">🏛️ AI Boardroom Meeting</a>
+<a href="#resourceLog" onclick="closeMenu()">🧰 Resource & Problem Log</a>
+<a href="#bible" onclick="closeMenu()">📚 Master Series Bible</a>
+<a href="#production" onclick="closeMenu()">🎬 Video Production</a>
+<a href="#quality" onclick="closeMenu()">🛡️ Quality Control</a>
+<a href="#analytics" onclick="closeMenu()">📊 Analytics</a>
+<a href="#settings" onclick="closeMenu()">⚙️ Settings</a>
+</nav>
 
 <main class="container">
-<section class="welcome page-section" id="home"><h2>Welcome to MindTales!</h2><p class="muted">Your creative production journey starts here. Plan stories, coordinate your workflow, review videos and manage your production.</p><span class="status">● Dashboard</span></section>
+<section class="welcome page-section" id="home">
+<h2>Welcome to MindTales!</h2>
+<p class="muted">Your creative production workspace. Coordinate your team, discuss production decisions and review your workflow.</p>
+<span class="status">● Owner Dashboard</span>
+</section>
+
 <h2 class="section-title">Production Control Center</h2>
 <div class="grid">
 <div class="card"><div class="emoji">🎬</div><h3>Video Production</h3><p>Manage scripts, scenes, visuals, voiceovers and editing.</p></div>
 <div class="card"><div class="emoji">🤖</div><h3>AI Workers</h3><p>Access your production team roles and instructions.</p></div>
-<div class="card"><div class="emoji">🏛️</div><h3>AI Boardroom</h3><p>Conduct voice meetings with your AI production team.</p></div>
+<div class="card"><div class="emoji">🏛️</div><h3>AI Boardroom</h3><p>Conduct interactive voice meetings with your AI production team.</p></div>
 <div class="card"><div class="emoji">📚</div><h3>Series Bible</h3><p>Maintain characters, story continuity and episode plans.</p></div>
 <div class="card"><div class="emoji">📊</div><h3>Analytics</h3><p>Review channel performance and production progress.</p></div>
 <div class="card"><div class="emoji">🛡️</div><h3>Quality & Approval</h3><p>Review every completed video before publishing.</p></div>
 </div>
-<section class="panel page-section" id="manager"><h2>🤖 AI Production Manager</h2><p class="muted">Central coordination area for the MindTales production workflow. Manager integration is a separate future phase.</p><span class="status">Setup Pending</span></section>
+
+<section class="panel page-section" id="manager">
+<h2>🤖 AI Production Manager</h2>
+<p class="muted">The Meeting Manager coordinates instructions, worker reports, blockers and recommendations during the Full Team Meeting below.</p>
+<span class="status">Boardroom Coordination</span>
+</section>
 
 <section class="panel page-section" id="workers">
-<div class="worker-heading"><div><h2>👥 MindTales AI Workers</h2><p class="muted">Your specialized AI production team. Each worker has a dedicated responsibility.</p></div><span class="worker-count">11 TEAM ROLES</span></div>
+<div class="worker-heading">
+<div><h2>👥 MindTales AI Workers</h2><p class="muted">Your specialized AI production team. Each worker has a dedicated responsibility.</p></div>
+<span class="worker-count">11 TEAM ROLES</span>
+</div>
 <div class="grid">
 <div class="worker-card"><div class="emoji">🔍</div><div class="worker-number">WORKER 01</div><h3>Research Worker</h3><p>Researches video topics, verifies facts, collects reliable sources and prepares research reports.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('research')">View Details</button></div>
 <div class="worker-card"><div class="emoji">🎭</div><div class="worker-number">WORKER 02</div><h3>Story Director</h3><p>Plans storytelling, emotional flow, character development and episode continuity.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('story')">View Details</button></div>
@@ -108,28 +170,47 @@ footer{text-align:center;color:#7a879b;padding:20px;font-size:12px}@media(min-wi
 <div class="worker-card"><div class="emoji">📤</div><div class="worker-number">WORKER 10</div><h3>Publishing Assistant</h3><p>Prepares thumbnails, titles, descriptions and upload information for owner approval.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('publishing')">View Details</button></div>
 <div class="worker-card"><div class="emoji">📈</div><div class="worker-number">WORKER 11</div><h3>Growth Strategist</h3><p>Studies YouTube performance, audience engagement, channel analytics and growth opportunities.</p><span class="status">Role Defined</span><button class="details-btn" onclick="showWorker('growth')">View Details</button></div>
 </div>
-<p class="muted">These are role profiles. The AI chat endpoint currently uses role names and the context supplied with each request. It does not automatically read Google Docs or retrieve all saved project records.</p>
+<p class="muted">These are the existing role profiles. The current AI endpoint receives the selected role and supplied context. It does not automatically read Google Docs or all project records.</p>
 </section>
 
-<div class="modal-overlay" id="workerModal" onclick="closeWorkerOutside(event)"><div class="worker-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<div class="modal-top"><h2 id="modalTitle">Worker Details</h2><button class="modal-close" onclick="closeWorker()" aria-label="Close">×</button></div><div id="modalContent"></div></div></div>
+<div class="modal-overlay" id="workerModal" onclick="closeWorkerOutside(event)">
+<div class="worker-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-top"><h2 id="modalTitle">Worker Details</h2><button class="modal-close" onclick="closeWorker()" aria-label="Close">×</button></div>
+<div id="modalContent"></div>
+</div>
+</div>
 
 <section class="panel page-section" id="boardroom">
-<h2>🏛️ MindTales AI Boardroom Meeting</h2><p class="muted">Voice-first meeting room. Speak through your microphone and listen to the AI worker responses. The 11 team cards remain visible during the meeting.</p>
+<h2>🏛️ MindTales AI Boardroom Meeting</h2>
+<p class="muted">Interactive voice meeting. Speak to the Meeting Manager or any of the 11 workers. The Manager can summarize your instruction and coordinate a team round.</p>
+
 <div class="meeting-box">
-<h3>🎙️ Voice Meeting Controls</h3><div class="meeting-status" id="meetingStatus">Meeting is not started. Select a worker and press Start Meeting.</div><div class="mic-indicator" id="micIndicator">🎙️</div>
+<h3>🎙️ Voice Meeting Controls</h3>
+<div class="meeting-status" id="meetingStatus">Meeting is not started. Press Start Meeting to begin.</div>
+<div class="mic-indicator" id="micIndicator">🎙️</div>
 <label for="voiceLanguage"><strong>Speech recognition and reply language</strong></label>
-<select id="voiceLanguage"><option value="ur-PK">Urdu (Pakistan)</option><option value="hi-IN">Hindi</option><option value="en-US">English</option></select>
+<select id="voiceLanguage">
+<option value="ur-PK">Urdu (Pakistan)</option>
+<option value="hi-IN">Hindi</option>
+<option value="en-US">English</option>
+</select>
 <div class="meeting-controls">
 <button class="meeting-btn" id="startMeetingBtn" onclick="startMeeting()">▶ Start Meeting</button>
 <button class="meeting-btn secondary" id="micBtn" onclick="toggleMicrophone()" disabled>🎙️ Start Listening</button>
 <button class="meeting-btn secondary" id="teamRoundBtn" onclick="startTeamRound()" disabled>👥 Full Team Round</button>
 <button class="meeting-btn stop" id="endMeetingBtn" onclick="endMeeting()" disabled>■ End Meeting</button>
 </div>
-<p class="voice-note">Start Listening once to begin hands-free conversation. After each AI reply, the microphone will automatically listen again. Press Stop Listening whenever you want to pause. The microphone pauses while the AI speaks.</p>
+<p class="voice-note">Start Listening to speak. After an AI response, listening can resume automatically. The microphone pauses while an AI worker speaks.</p>
+
+<h3>🧑‍💼 Meeting Manager</h3>
+<button class="meeting-worker active" id="managerSelectBtn" data-worker="Meeting Manager" onclick="selectMeetingWorker(this)">
+🧠 <strong>MEETING MANAGER</strong><small>Tap to select Manager</small>
+</button>
+<p class="voice-note">Select the Manager to give instructions, request advice, record decisions and ask for coordination with the 11 workers.</p>
+
 <h3>👥 Select a worker during the meeting</h3>
 <div class="meeting-worker-grid" id="meetingWorkerGrid">
-<button class="meeting-worker active" data-worker="Research Worker" onclick="selectMeetingWorker(this)">🔍<strong>01 Research Worker</strong><small>Selected</small></button>
+<button class="meeting-worker" data-worker="Research Worker" onclick="selectMeetingWorker(this)">🔍<strong>01 Research Worker</strong><small>Tap to select</small></button>
 <button class="meeting-worker" data-worker="Story Director" onclick="selectMeetingWorker(this)">🎭<strong>02 Story Director</strong><small>Tap to select</small></button>
 <button class="meeting-worker" data-worker="Scriptwriter" onclick="selectMeetingWorker(this)">✍️<strong>03 Scriptwriter</strong><small>Tap to select</small></button>
 <button class="meeting-worker" data-worker="Storyboard Worker" onclick="selectMeetingWorker(this)">🎞️<strong>04 Storyboard Worker</strong><small>Tap to select</small></button>
@@ -141,34 +222,72 @@ footer{text-align:center;color:#7a879b;padding:20px;font-size:12px}@media(min-wi
 <button class="meeting-worker" data-worker="Publishing Assistant" onclick="selectMeetingWorker(this)">📤<strong>10 Publishing Assistant</strong><small>Tap to select</small></button>
 <button class="meeting-worker" data-worker="Growth Strategist" onclick="selectMeetingWorker(this)">📈<strong>11 Growth Strategist</strong><small>Tap to select</small></button>
 </div>
-<h3>🗣️ Meeting transcript and responses</h3><div class="boardroom-messages" id="meetingTranscript"><div class="muted">Meeting voice transcript and AI replies will appear here as captions.</div></div>
+
+<h3>📝 Owner Instruction & Team Coordination</h3>
+<p class="muted">You can type an instruction to the Manager. Ask the Manager to record it, advise you, and explain which workers should handle it. Use the Full Team Round to collect team responses.</p>
+<textarea id="ownerInstruction" maxlength="5000" placeholder="Write an instruction or question for the Meeting Manager..."></textarea>
+<div class="meeting-controls">
+<button class="meeting-btn" id="sendManagerBtn" onclick="sendManagerInstruction()">Send to Meeting Manager</button>
+<button class="meeting-btn secondary" onclick="distributeLastInstruction()">Distribute Last Instruction to All Workers</button>
+</div>
+
+<h3>🗣️ Meeting Transcript and Responses</h3>
+<div class="boardroom-messages" id="meetingTranscript"><div class="muted">Meeting voice transcript and AI replies will appear here.</div></div>
 <button class="boardroom-clear" onclick="clearMeetingTranscript()">Clear Meeting Transcript</button>
 </div>
 
-<div class="meeting-box"><h3>🧪 Individual Text Test (not a meeting)</h3><p class="muted">Keep this separate test area for checking the AI connection without starting a voice meeting.</p>
+<div class="meeting-box">
+<h3>🧰 Worker Problem & Resource Reporting</h3>
+<p class="muted">Workers can report tool limits, access problems, missing resources or other blockers during discussion. Reports are added to the local dashboard log.</p>
+<label for="problemWorker">Worker</label>
+<select id="problemWorker">
+<option>Research Worker</option><option>Story Director</option><option>Scriptwriter</option><option>Storyboard Worker</option><option>Visual Designer</option><option>Animation Worker</option><option>Voice & Audio Worker</option><option>Video Editor</option><option>Quality Controller</option><option>Publishing Assistant</option><option>Growth Strategist</option>
+</select>
+<label for="problemDescription">Problem details</label>
+<textarea id="problemDescription" maxlength="3000" placeholder="Describe the tool limit, access issue or blocker..."></textarea>
+<button class="boardroom-send" onclick="reportWorkerProblem()">Report Problem to Meeting Manager</button>
+</div>
+
+<div class="meeting-box">
+<h3>🧪 Individual Text Test (not a meeting)</h3>
+<p class="muted">Test the existing AI connection without starting a voice meeting.</p>
 <div class="boardroom-chat">
-<label for="boardroomWorker"><strong>Select AI Worker</strong></label><select id="boardroomWorker">
-<option>Research Worker</option><option>Story Director</option><option>Scriptwriter</option><option>Storyboard Worker</option><option>Visual Designer</option><option>Animation Worker</option><option>Voice & Audio Worker</option><option>Video Editor</option><option>Quality Controller</option><option>Publishing Assistant</option><option>Growth Strategist</option></select>
-<label for="boardroomContext"><strong>Additional Work Context (Optional)</strong></label><textarea id="boardroomContext" maxlength="8000" placeholder="Add relevant project details or previous work here..."></textarea>
-<label for="boardroomInput"><strong>Your Message</strong></label><textarea id="boardroomInput" maxlength="4000" placeholder="Write a test message..."></textarea>
+<label for="boardroomWorker"><strong>Select AI Worker</strong></label>
+<select id="boardroomWorker">
+<option>Research Worker</option><option>Story Director</option><option>Scriptwriter</option><option>Storyboard Worker</option><option>Visual Designer</option><option>Animation Worker</option><option>Voice & Audio Worker</option><option>Video Editor</option><option>Quality Controller</option><option>Publishing Assistant</option><option>Growth Strategist</option>
+</select>
+<label for="boardroomContext"><strong>Additional Work Context (Optional)</strong></label>
+<textarea id="boardroomContext" maxlength="8000" placeholder="Add relevant project details or previous work here..."></textarea>
+<label for="boardroomInput"><strong>Your Message</strong></label>
+<textarea id="boardroomInput" maxlength="4000" placeholder="Write a test message..."></textarea>
 <button class="boardroom-send" id="boardroomSend" type="button" onclick="sendBoardroomMessage()">Send Test Message</button>
-<div class="boardroom-status" id="boardroomStatus">Ready for an individual AI test.</div><div class="boardroom-messages" id="boardroomMessages"><div class="muted">Individual test conversation appears here.</div></div>
+<div class="boardroom-status" id="boardroomStatus">Ready for an individual AI test.</div>
+<div class="boardroom-messages" id="boardroomMessages"><div class="muted">Individual test conversation appears here.</div></div>
 <button type="button" class="boardroom-clear" onclick="clearBoardroomChat()">Clear Test Conversation</button>
-</div></div>
+</div>
+</div>
+</section>
+
+<section class="panel page-section" id="resourceLog">
+<h2>🧰 Resource & Blocker Log</h2>
+<p class="muted">Problem reports and meeting notes saved in this browser. This is local dashboard storage, not yet shared cloud memory.</p>
+<div id="resourceLogEntries"><p class="muted">No reports recorded yet.</p></div>
+<button class="boardroom-clear" onclick="clearResourceLog()">Clear Local Resource Log</button>
 </section>
 
 <section class="panel page-section" id="bible"><h2>📚 Master Series Bible</h2><p class="muted">Store character references, story history, episode continuity and future story plans.</p><span class="status">Documentation Prepared</span></section>
 <section class="panel page-section" id="production"><h2>🎬 Video Production</h2><div class="task"><span>Research & Topic Selection</span><span>Pending</span></div><div class="task"><span>Story & Script</span><span>Pending</span></div><div class="task"><span>Storyboard & Visuals</span><span>Pending</span></div><div class="task"><span>Animation & Voice</span><span>Pending</span></div><div class="task"><span>Editing</span><span>Pending</span></div></section>
 <section class="panel page-section" id="quality"><h2>🛡️ Quality Control & Owner Approval</h2><p class="muted">Every completed video must pass quality review and receive owner approval before publishing.</p><span class="status">Owner Approval Required</span></section>
 <section class="panel page-section" id="analytics"><h2>📊 YouTube Analytics</h2><p class="muted">Channel performance reports and production metrics will be connected here later.</p><span class="status">Setup Pending</span></section>
-<section class="panel page-section" id="settings"><h2>⚙️ Settings</h2><p class="muted">Dashboard preferences and system configuration will be added here.</p><span class="status">Basic Version</span></section>
-</main><footer>MindTales AI Production System · Voice Boardroom Edition</footer>
+<section class="panel page-section" id="settings"><h2>⚙️ Settings</h2><p class="muted">Dashboard preferences and system configuration.</p><span class="status">Basic Version</span></section>
+</main>
+<footer>MindTales AI Production System · Interactive Voice Boardroom</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://fgxjlltaqbovjihjhtxe.supabase.co";
-/* PASTE YOUR EXISTING SUPABASE PUBLISHABLE KEY BETWEEN THESE QUOTES */
+/* Paste your existing Supabase Publishable Key between these quotes. */
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_U4tWDWzKM3GA5pQvRgTMGA_hH3gOxQu";
 const BACKEND_URL="https://mindtales-backend.mibrarkhan34589khan.workers.dev";
 let supabaseClient=null,isPasswordRecoveryFlow=false;
@@ -180,13 +299,61 @@ function showLogin(){document.getElementById("appShell").classList.remove("ready
 function showPasswordUpdate(){document.getElementById("appShell").classList.remove("ready");document.getElementById("loginScreen").style.display="flex";document.getElementById("signInCard").classList.add("hidden");document.getElementById("passwordUpdateCard").classList.remove("hidden");isPasswordRecoveryFlow=true}
 function openMenu(){document.getElementById("sidebar").classList.add("open");document.getElementById("overlay").classList.add("show")}
 function closeMenu(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("show")}
-async function backendRequest(path,options={}){const {data:{session},error}=await supabaseClient.auth.getSession();if(error)throw error;if(!session)throw new Error("Please sign in first.");const response=await fetch(BACKEND_URL+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{}),"Authorization":"Bearer "+session.access_token}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Backend request failed ("+response.status+").");return result}
 
-document.getElementById("loginForm").addEventListener("submit",async function(event){event.preventDefault();const button=document.getElementById("loginButton"),email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;if(!supabaseClient){setLoginMessage("Supabase did not load. Check your internet connection and reload this page.");return}button.disabled=true;button.textContent="Signing in...";setLoginMessage("",false);try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error("Login did not return a session. Please try again.");showDashboard()}catch(error){setLoginMessage(error.message||"Sign-in failed. Please check your details.")}finally{button.disabled=false;button.textContent="Sign In"}});
-document.getElementById("forgotPasswordLink").addEventListener("click",async function(event){event.preventDefault();if(!supabaseClient){setLoginMessage("Supabase is not ready. Reload the page and try again.");return}const email=document.getElementById("loginEmail").value.trim();if(!email){setLoginMessage("Enter your owner email above first, then tap Forgot password.");document.getElementById("loginEmail").focus();return}const link=this;link.textContent="Sending recovery email...";try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;setLoginMessage("Recovery email sent. Open the email on this device and follow its link to create a new password.",false)}catch(error){setLoginMessage(error.message||"Could not send the recovery email.")}finally{link.textContent="Forgot password? Send a recovery email"}});
-document.getElementById("passwordUpdateForm").addEventListener("submit",async function(event){event.preventDefault();const button=document.getElementById("updatePasswordButton"),newPassword=document.getElementById("newPassword").value,confirmPassword=document.getElementById("confirmNewPassword").value;if(newPassword.length<8){setPasswordUpdateMessage("Use a password with at least 8 characters.");return}if(newPassword!==confirmPassword){setPasswordUpdateMessage("The two passwords do not match.");return}button.disabled=true;button.textContent="Saving...";setPasswordUpdateMessage("",false);try{const {data,error}=await supabaseClient.auth.updateUser({password:newPassword});if(error)throw error;if(!data.user)throw new Error("Password update could not be confirmed. Please try the recovery link again.");isPasswordRecoveryFlow=false;document.getElementById("passwordUpdateForm").reset();showDashboard()}catch(error){setPasswordUpdateMessage(error.message||"Could not update the password.")}finally{button.disabled=false;button.textContent="Save New Password"}});
-async function initializeOwnerLogin(){if(!window.supabase||!window.supabase.createClient){setLoginMessage("The authentication library could not load. Check your internet connection and reload.");return}if(!SUPABASE_PUBLISHABLE_KEY||SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR_")){setLoginMessage("Setup needed: insert your existing Supabase Publishable Key in the configuration near the bottom of this file.");return}supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,"")),queryParams=new URLSearchParams(window.location.search),recoveryInUrl=hashParams.get("type")==="recovery"||queryParams.get("type")==="recovery";supabaseClient.auth.onAuthStateChange((event,newSession)=>{if(event==="PASSWORD_RECOVERY"){showPasswordUpdate();return}if(event==="SIGNED_OUT"||(!newSession&&!isPasswordRecoveryFlow)){showLogin();return}if(newSession&&!isPasswordRecoveryFlow)showDashboard()});const {data:{session},error}=await supabaseClient.auth.getSession();if(error){setLoginMessage("Could not restore your login session: "+error.message);return}if(recoveryInUrl)showPasswordUpdate();else if(session&&!isPasswordRecoveryFlow)showDashboard();else if(!isPasswordRecoveryFlow)showLogin()}
+async function backendRequest(path,options={}){
+const {data:{session},error}=await supabaseClient.auth.getSession();
+if(error)throw error;
+if(!session)throw new Error("Please sign in first.");
+const response=await fetch(BACKEND_URL+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{}),"Authorization":"Bearer "+session.access_token}});
+const result=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(result.error||"Backend request failed ("+response.status+").");
+return result;
+}
 
+document.getElementById("loginForm").addEventListener("submit",async function(event){
+event.preventDefault();
+const button=document.getElementById("loginButton"),email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
+if(!supabaseClient){setLoginMessage("Supabase did not load. Check your internet connection and reload this page.");return}
+button.disabled=true;button.textContent="Signing in...";setLoginMessage("",false);
+try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error("Login did not return a session.");showDashboard()}
+catch(error){setLoginMessage(error.message||"Sign-in failed.")}
+finally{button.disabled=false;button.textContent="Sign In"}
+});
+
+document.getElementById("forgotPasswordLink").addEventListener("click",async function(event){
+event.preventDefault();
+if(!supabaseClient){setLoginMessage("Supabase is not ready. Reload the page.");return}
+const email=document.getElementById("loginEmail").value.trim();
+if(!email){setLoginMessage("Enter your owner email above first.");document.getElementById("loginEmail").focus();return}
+const link=this;link.textContent="Sending recovery email...";
+try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;setLoginMessage("Recovery email sent. Follow its link to create a new password.",false)}
+catch(error){setLoginMessage(error.message||"Could not send recovery email.")}
+finally{link.textContent="Forgot password? Send a recovery email"}
+});
+
+document.getElementById("passwordUpdateForm").addEventListener("submit",async function(event){
+event.preventDefault();
+const button=document.getElementById("updatePasswordButton"),newPassword=document.getElementById("newPassword").value,confirmPassword=document.getElementById("confirmNewPassword").value;
+if(newPassword.length<8){setPasswordUpdateMessage("Use at least 8 characters.");return}
+if(newPassword!==confirmPassword){setPasswordUpdateMessage("The passwords do not match.");return}
+button.disabled=true;button.textContent="Saving...";setPasswordUpdateMessage("",false);
+try{const {data,error}=await supabaseClient.auth.updateUser({password:newPassword});if(error)throw error;if(!data.user)throw new Error("Password update could not be confirmed.");isPasswordRecoveryFlow=false;document.getElementById("passwordUpdateForm").reset();showDashboard()}
+catch(error){setPasswordUpdateMessage(error.message||"Could not update password.")}
+finally{button.disabled=false;button.textContent="Save New Password"}
+});
+
+async function initializeOwnerLogin(){
+if(!window.supabase||!window.supabase.createClient){setLoginMessage("Authentication library could not load. Check your connection.");return}
+if(!SUPABASE_PUBLISHABLE_KEY||SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR_")){setLoginMessage("Setup needed: paste your Supabase Publishable Key in the configuration.");return}
+supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,"")),queryParams=new URLSearchParams(window.location.search),recoveryInUrl=hashParams.get("type")==="recovery"||queryParams.get("type")==="recovery";
+supabaseClient.auth.onAuthStateChange((event,newSession)=>{if(event==="PASSWORD_RECOVERY"){showPasswordUpdate();return}if(event==="SIGNED_OUT"||(!newSession&&!isPasswordRecoveryFlow)){showLogin();return}if(newSession&&!isPasswordRecoveryFlow)showDashboard()});
+const {data:{session},error}=await supabaseClient.auth.getSession();
+if(error){setLoginMessage("Could not restore login: "+error.message);return}
+if(recoveryInUrl)showPasswordUpdate();else if(session&&!isPasswordRecoveryFlow)showDashboard();else if(!isPasswordRecoveryFlow)showLogin();
+}
+
+/* Existing worker roles and Google Docs instruction links are preserved. */
 const workerDetails={
 research:{title:"🔍 Research Worker",purpose:"The Research Worker prepares reliable information for every MindTales video.",tasks:["Find relevant topics and background information.","Collect trustworthy sources and supporting evidence.","Verify facts, dates, names and important claims.","Identify misleading or unsupported information.","Prepare a clear research report for the Story Director."],output:"A structured research report with key facts, source references and important findings.",url:"https://docs.google.com/document/d/15i5m-1DFZEABIhhEedGYRF0PGlKvPFDHplXkY6oTYL8/edit?usp=drivesdk"},
 story:{title:"🎭 Story Director",purpose:"The Story Director turns research into a compelling story and protects continuity across episodes.",tasks:["Develop the central story idea and narrative structure.","Plan the opening hook, conflict, turning points and ending.","Maintain character personalities and relationships.","Preserve continuity with previous episodes.","Coordinate the story direction with the Scriptwriter."],output:"An approved story outline and direction for the episode.",url:"https://docs.google.com/document/d/1lhvF1-Ki7i8iAWwn-olsD1sg1jkdJv7cQKzxDbXaDWk/edit?usp=drivesdk"},
@@ -200,36 +367,346 @@ quality:{title:"🛡️ Quality Controller",purpose:"The Quality Controller chec
 publishing:{title:"📤 Publishing Assistant",purpose:"The Publishing Assistant prepares the video publishing materials for owner review.",tasks:["Prepare suitable video title options.","Draft the video description.","Prepare thumbnail concepts and text.","Organize relevant upload information.","Wait for owner approval before publishing."],output:"A publishing package containing title, description and thumbnail direction.",url:"https://docs.google.com/document/d/14H5RJtRJJiONSr8d0P5Myfe6wG1m3VfD9w3ygcj8DcE/edit?usp=drivesdk"},
 growth:{title:"📈 Growth Strategist",purpose:"The Growth Strategist studies channel performance and recommends improvements.",tasks:["Review available YouTube analytics.","Study audience engagement and viewing patterns.","Identify content strengths and weaknesses.","Suggest future topics and improvements.","Prepare periodic channel performance reports."],output:"A channel growth report with evidence-based recommendations.",url:"https://docs.google.com/document/d/1-LCWxinKQCC8KYp7N4EC1QgtgOZYp9E9P_ugYagyMNo/edit?usp=drivesdk"}
 };
-function showWorker(id){const w=workerDetails[id];if(!w)return;document.getElementById("modalTitle").textContent=w.title;let html="<p>"+w.purpose+"</p><h3>Main Responsibilities</h3><ul>";w.tasks.forEach(t=>html+="<li>"+t+"</li>");html+="</ul><h3>Expected Output</h3><p>"+w.output+"</p>";html+='<a class="instructions-btn" href="'+w.url+'" target="_blank" rel="noopener noreferrer">📄 Open Instructions</a>';document.getElementById("modalContent").innerHTML=html;document.getElementById("workerModal").classList.add("show")}
-function closeWorker(){document.getElementById("workerModal").classList.remove("show")}function closeWorkerOutside(e){if(e.target.id==="workerModal")closeWorker()}
 
-function addBoardroomMessage(sender,message){const box=document.getElementById("boardroomMessages"),empty=box.querySelector(".muted");if(empty)box.innerHTML="";const item=document.createElement("div");item.className="boardroom-message";const title=document.createElement("strong"),content=document.createElement("div");title.textContent=sender;content.textContent=message;item.append(title,content);box.appendChild(item);box.scrollTop=box.scrollHeight}
-async function sendBoardroomMessage(){const worker=document.getElementById("boardroomWorker").value,input=document.getElementById("boardroomInput"),context=document.getElementById("boardroomContext"),button=document.getElementById("boardroomSend"),status=document.getElementById("boardroomStatus"),message=input.value.trim();if(!message){status.textContent="Please write a message first.";return}button.disabled=true;button.textContent="AI Worker is thinking...";status.textContent="Sending your message to "+worker+"...";addBoardroomMessage("You",message);input.value="";try{const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message,context:context.value.trim()})});if(!result||!result.reply)throw new Error("The AI response was empty or unexpected.");addBoardroomMessage(worker,result.reply);status.textContent=worker+" has replied successfully."}catch(error){status.textContent="Error: "+error.message;addBoardroomMessage("System","Message could not be completed: "+error.message)}finally{button.disabled=false;button.textContent="Send Test Message"}}
+function showWorker(id){
+const w=workerDetails[id];if(!w)return;
+document.getElementById("modalTitle").textContent=w.title;
+let html="<p>"+w.purpose+"</p><h3>Main Responsibilities</h3><ul>";
+w.tasks.forEach(t=>html+="<li>"+t+"</li>");
+html+="</ul><h3>Expected Output</h3><p>"+w.output+"</p>";
+html+='<a class="instructions-btn" href="'+w.url+'" target="_blank" rel="noopener noreferrer">📄 Open Instructions</a>';
+document.getElementById("modalContent").innerHTML=html;
+document.getElementById("workerModal").classList.add("show");
+}
+function closeWorker(){document.getElementById("workerModal").classList.remove("show")}
+function closeWorkerOutside(e){if(e.target.id==="workerModal")closeWorker()}
+
+function addBoardroomMessage(sender,message){
+const box=document.getElementById("boardroomMessages"),empty=box.querySelector(".muted");
+if(empty)box.innerHTML="";
+const item=document.createElement("div");item.className="boardroom-message";
+const title=document.createElement("strong"),content=document.createElement("div");
+title.textContent=sender;content.textContent=message;item.append(title,content);box.appendChild(item);box.scrollTop=box.scrollHeight;
+}
+async function sendBoardroomMessage(){
+const worker=document.getElementById("boardroomWorker").value,input=document.getElementById("boardroomInput"),context=document.getElementById("boardroomContext"),button=document.getElementById("boardroomSend"),status=document.getElementById("boardroomStatus"),message=input.value.trim();
+if(!message){status.textContent="Please write a message first.";return}
+button.disabled=true;button.textContent="AI Worker is thinking...";status.textContent="Sending your message to "+worker+"...";addBoardroomMessage("You",message);input.value="";
+try{const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message,context:context.value.trim()})});if(!result||!result.reply)throw new Error("The AI response was empty.");addBoardroomMessage(worker,result.reply);status.textContent=worker+" has replied."}
+catch(error){status.textContent="Error: "+error.message;addBoardroomMessage("System","Message failed: "+error.message)}
+finally{button.disabled=false;button.textContent="Send Test Message"}
+}
 function clearBoardroomChat(){document.getElementById("boardroomMessages").innerHTML='<div class="muted">Individual test conversation appears here.</div>';document.getElementById("boardroomStatus").textContent="Test conversation cleared."}
 
-/* Voice meeting: one spoken turn at a time, automatic re-listening after AI speech. */
+/* Meeting state and local meeting record */
 const meetingWorkers=["Research Worker","Story Director","Scriptwriter","Storyboard Worker","Visual Designer","Animation Worker","Voice & Audio Worker","Video Editor","Quality Controller","Publishing Assistant","Growth Strategist"];
-let selectedMeetingWorker="Research Worker",meetingActive=false,listeningMode=false,microphoneActive=false,recognition=null,lastSpokenMessage="",meetingBusy=false,meetingContext=[],recognitionStarting=false;
-function meetingStatus(message){document.getElementById("meetingStatus").textContent=message}
-function addMeetingCaption(sender,message){const box=document.getElementById("meetingTranscript"),empty=box.querySelector(".muted");if(empty)box.innerHTML="";const item=document.createElement("div");item.className="boardroom-message";const title=document.createElement("strong"),content=document.createElement("div");title.textContent=sender;content.textContent=message;item.append(title,content);box.appendChild(item);box.scrollTop=box.scrollHeight}
-function clearMeetingTranscript(){document.getElementById("meetingTranscript").innerHTML='<div class="muted">Meeting voice transcript and AI replies will appear here as captions.</div>';meetingContext=[]}
-function selectMeetingWorker(button){if(meetingBusy){meetingStatus("Please wait until the current AI response finishes.");return}document.querySelectorAll(".meeting-worker").forEach(card=>{card.classList.remove("active","speaking");card.querySelector("small").textContent="Tap to select"});button.classList.add("active");button.querySelector("small").textContent="Selected";selectedMeetingWorker=button.dataset.worker;meetingStatus("Selected worker: "+selectedMeetingWorker+". You can speak when listening is on.")}
-function updateMicButton(){const b=document.getElementById("micBtn");b.textContent=listeningMode?"⏹ Stop Listening":"🎙️ Start Listening";b.disabled=!meetingActive||meetingBusy}
-function setupRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)throw new Error("Speech recognition is not supported in this browser.");recognition=new SR();recognition.lang=document.getElementById("voiceLanguage").value;recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
-recognition.onstart=()=>{recognitionStarting=false;microphoneActive=true;document.getElementById("micIndicator").textContent="🎙️";meetingStatus("Listening... Please speak now.")};
-recognition.onresult=async event=>{let transcript="";for(let i=event.resultIndex;i<event.results.length;i++){if(event.results[i].isFinal)transcript+=event.results[i][0].transcript+" "}transcript=transcript.trim();if(!transcript)return;lastSpokenMessage=transcript;addMeetingCaption("You",transcript);meetingContext.push("Owner: "+transcript);if(meetingContext.length>12)meetingContext.shift();await askMeetingWorker(selectedMeetingWorker,transcript)};
-recognition.onerror=event=>{microphoneActive=false;recognitionStarting=false;if(event.error==="no-speech"){meetingStatus("No speech detected. Listening will resume.");return}if(event.error==="not-allowed"||event.error==="service-not-allowed"){listeningMode=false;updateMicButton();meetingStatus("Microphone permission was blocked. Allow microphone access for this website in browser settings.");return}if(event.error!=="aborted")meetingStatus("Microphone issue: "+event.error+". Try Start Listening again.")};
-recognition.onend=()=>{microphoneActive=false;recognitionStarting=false;if(meetingActive&&listeningMode&&!meetingBusy){setTimeout(startRecognitionSafely,500)}else if(meetingActive&&!meetingBusy){document.getElementById("micIndicator").textContent="🟢"}};
+let selectedMeetingWorker="Meeting Manager",meetingActive=false,listeningMode=false,microphoneActive=false,recognition=null,meetingBusy=false,meetingContext=[],recognitionStarting=false,lastOwnerInstruction="",lastSpokenMessage="";
+let localMeetingRecords=loadLocalRecords();
+
+function loadLocalRecords(){try{return JSON.parse(localStorage.getItem("mindtales_boardroom_records")||"[]")}catch(e){return[]}}
+function saveLocalRecord(type,title,detail){
+localMeetingRecords.push({type,title,detail,time:new Date().toLocaleString()});
+if(localMeetingRecords.length>150)localMeetingRecords=localMeetingRecords.slice(-150);
+try{localStorage.setItem("mindtales_boardroom_records",JSON.stringify(localMeetingRecords))}catch(e){}
+renderResourceLog();
 }
-function startRecognitionSafely(){if(!meetingActive||!listeningMode||meetingBusy||microphoneActive||recognitionStarting)return;try{if(!recognition)setupRecognition();recognition.lang=document.getElementById("voiceLanguage").value;recognitionStarting=true;recognition.start()}catch(e){recognitionStarting=false;if(e.name!=="InvalidStateError")meetingStatus("Could not start microphone. Tap Stop Listening, then Start Listening again.")}}
-function startMeeting(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){meetingStatus("Speech recognition is not supported in this browser. Try Chrome and allow microphone access.");return}if(!("speechSynthesis"in window)){meetingStatus("This browser does not support spoken replies. Use a browser with speech output.");return}meetingActive=true;document.getElementById("startMeetingBtn").disabled=true;document.getElementById("micBtn").disabled=false;document.getElementById("teamRoundBtn").disabled=false;document.getElementById("endMeetingBtn").disabled=false;document.getElementById("micIndicator").textContent="🟢";meetingStatus("Meeting started. Tap Start Listening to speak.");try{setupRecognition()}catch(e){meetingStatus(e.message)}}
-function toggleMicrophone(){if(!meetingActive)return;if(meetingBusy){meetingStatus("Please wait for the AI worker to finish speaking.");return}if(listeningMode){listeningMode=false;if(recognition){try{recognition.stop()}catch(e){}}microphoneActive=false;document.getElementById("micIndicator").textContent="⏸️";updateMicButton();meetingStatus("Listening paused. Tap Start Listening to continue.");return}listeningMode=true;updateMicButton();meetingStatus("Starting microphone...");startRecognitionSafely()}
-function splitSpeechText(text){const clean=String(text||"").replace(/\s+/g," ").trim();if(!clean)return[];const sentences=clean.match(/[^.!?۔]+[.!?۔]?/g)||[clean];const chunks=[];let current="";for(const sentence of sentences){const s=sentence.trim();if(!s)continue;if((current+" "+s).trim().length>220&&current){chunks.push(current.trim());current=s}else current=(current+" "+s).trim()}if(current)chunks.push(current.trim());return chunks}
-function speakMeetingReply(textToSpeak){return new Promise(resolve=>{if(!("speechSynthesis"in window)){resolve();return}const synth=window.speechSynthesis;synth.cancel();const chunks=splitSpeechText(textToSpeak);if(!chunks.length){resolve();return}let index=0,finished=false;const done=()=>{if(finished)return;finished=true;resolve()};function speakNext(){if(!meetingActive){done();return}if(index>=chunks.length){done();return}const utterance=new SpeechSynthesisUtterance(chunks[index++]);const selectedLang=document.getElementById("voiceLanguage").value;utterance.lang=selectedLang;utterance.rate=0.92;utterance.pitch=1;const voices=synth.getVoices();let voice=voices.find(v=>v.lang.toLowerCase()===selectedLang.toLowerCase());if(!voice&&selectedLang==="ur-PK")voice=voices.find(v=>v.lang.toLowerCase().startsWith("ur"))||voices.find(v=>v.lang.toLowerCase().startsWith("hi"));if(!voice&&selectedLang==="hi-IN")voice=voices.find(v=>v.lang.toLowerCase().startsWith("hi"));if(!voice&&selectedLang==="en-US")voice=voices.find(v=>v.lang.toLowerCase().startsWith("en"));if(voice)utterance.voice=voice;utterance.onend=speakNext;utterance.onerror=()=>{if(index<chunks.length)speakNext();else done()};synth.speak(utterance)}speakNext();setTimeout(()=>{if(!finished&&index===0)done()},12000)})}
-async function askMeetingWorker(worker,message){if(!meetingActive)return;meetingBusy=true;if(recognition&&microphoneActive){try{recognition.stop()}catch(e){}}document.getElementById("micBtn").disabled=true;document.getElementById("teamRoundBtn").disabled=true;const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);if(card){card.classList.add("speaking");card.querySelector("small").textContent="Responding..."}meetingStatus(worker+" is thinking...");try{const context=meetingContext.slice(-10).join("\n");const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message,context})});if(!result||!result.reply)throw new Error("The AI response was empty or unexpected.");addMeetingCaption(worker,result.reply);meetingContext.push(worker+": "+result.reply);if(meetingContext.length>12)meetingContext.shift();meetingStatus(worker+" is speaking...");await speakMeetingReply(result.reply);meetingStatus(worker+" has finished.")}catch(error){meetingStatus("AI error: "+error.message);addMeetingCaption("System","Could not get a response from "+worker+": "+error.message)}finally{if(card){card.classList.remove("speaking");card.querySelector("small").textContent=worker===selectedMeetingWorker?"Selected":"Tap to select"}meetingBusy=false;if(meetingActive){document.getElementById("teamRoundBtn").disabled=false;updateMicButton();if(listeningMode){document.getElementById("micIndicator").textContent="🎙️";meetingStatus(worker+" finished. Listening again...");startRecognitionSafely()}else document.getElementById("micIndicator").textContent="🟢"}}}
-async function startTeamRound(){if(!meetingActive||meetingBusy)return;if(!lastSpokenMessage){meetingStatus("First start listening and tell the team what you want to discuss.");return}if(recognition&&microphoneActive){try{recognition.stop()}catch(e){}}meetingBusy=true;document.getElementById("micBtn").disabled=true;document.getElementById("teamRoundBtn").disabled=true;const ownerMessage=lastSpokenMessage;addMeetingCaption("Boardroom","Full Team Round started. All 11 workers will respond one by one.");for(let i=0;i<meetingWorkers.length;i++){if(!meetingActive)break;const worker=meetingWorkers[i],card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);if(card){document.querySelectorAll(".meeting-worker").forEach(c=>c.classList.remove("active"));card.classList.add("active","speaking");card.querySelector("small").textContent="Speaking..."}meetingStatus("Full Team Round: "+worker+" ("+(i+1)+"/11) is thinking...");try{const context=meetingContext.slice(-10).join("\n");const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message:"You are participating in a full MindTales Boardroom meeting. Give your concise professional opinion on the owner's instruction. Mention your role-specific perspective and one practical recommendation. Do not claim access to records that were not supplied.\n\nOwner's spoken instruction: "+ownerMessage,context})});if(!result||!result.reply)throw new Error("Empty AI response");addMeetingCaption(worker,result.reply);meetingContext.push(worker+": "+result.reply);if(meetingContext.length>12)meetingContext.shift();await speakMeetingReply(result.reply)}catch(error){addMeetingCaption(worker,"Could not respond: "+error.message)}if(card){card.classList.remove("speaking");card.querySelector("small").textContent="Tap to select"}}const selectedCard=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===selectedMeetingWorker);if(selectedCard){document.querySelectorAll(".meeting-worker").forEach(c=>c.classList.remove("active"));selectedCard.classList.add("active");selectedCard.querySelector("small").textContent="Selected"}meetingBusy=false;if(meetingActive){document.getElementById("teamRoundBtn").disabled=false;updateMicButton();meetingStatus("Full Team Round completed."+(listeningMode?" Listening will resume.":""));if(listeningMode)startRecognitionSafely()}}
-function endMeeting(){meetingActive=false;listeningMode=false;microphoneActive=false;meetingBusy=false;if(recognition){try{recognition.abort()}catch(e){}}if("speechSynthesis"in window)window.speechSynthesis.cancel();document.getElementById("startMeetingBtn").disabled=false;document.getElementById("micBtn").disabled=true;document.getElementById("teamRoundBtn").disabled=true;document.getElementById("endMeetingBtn").disabled=true;document.getElementById("micBtn").textContent="🎙️ Start Listening";document.getElementById("micIndicator").textContent="⏹️";document.querySelectorAll(".meeting-worker").forEach(card=>card.classList.remove("speaking"));meetingStatus("Meeting ended. Your captions remain visible until cleared.")}
+function renderResourceLog(){
+const box=document.getElementById("resourceLogEntries");
+if(!localMeetingRecords.length){box.innerHTML='<p class="muted">No reports recorded yet.</p>';return}
+box.innerHTML="";
+localMeetingRecords.slice().reverse().forEach(r=>{
+const item=document.createElement("div");item.className="log-item";
+const strong=document.createElement("strong");strong.textContent=r.type+" · "+r.title;
+const detail=document.createElement("div");detail.textContent=r.detail;
+const time=document.createElement("small");time.textContent=r.time;
+item.append(strong,detail,time);box.appendChild(item);
+});
+}
+function clearResourceLog(){
+if(!confirm("Clear the local resource and meeting log?"))return;
+localMeetingRecords=[];try{localStorage.removeItem("mindtales_boardroom_records")}catch(e){}
+renderResourceLog();
+}
+function meetingStatus(message){document.getElementById("meetingStatus").textContent=message}
+function addMeetingCaption(sender,message){
+const box=document.getElementById("meetingTranscript"),empty=box.querySelector(".muted");
+if(empty)box.innerHTML="";
+const item=document.createElement("div");item.className="boardroom-message";
+const title=document.createElement("strong"),content=document.createElement("div");
+title.textContent=sender;content.textContent=message;item.append(title,content);box.appendChild(item);box.scrollTop=box.scrollHeight;
+saveLocalRecord("Meeting Note",sender,message);
+}
+function clearMeetingTranscript(){
+if(!confirm("Clear the visible meeting transcript? Saved local meeting notes remain in Resource Log."))return;
+document.getElementById("meetingTranscript").innerHTML='<div class="muted">Meeting voice transcript and AI replies will appear here.</div>';
+meetingContext=[];
+}
+function selectMeetingWorker(button){
+if(meetingBusy){meetingStatus("Please wait until the current AI response finishes.");return}
+document.querySelectorAll(".meeting-worker").forEach(card=>{card.classList.remove("active","speaking");const small=card.querySelector("small");if(small)small.textContent="Tap to select"});
+button.classList.add("active");button.querySelector("small").textContent="Selected";
+selectedMeetingWorker=button.dataset.worker;
+meetingStatus("Selected: "+selectedMeetingWorker+". Speak or send a message when listening is on.");
+}
+function updateMicButton(){
+const b=document.getElementById("micBtn");b.textContent=listeningMode?"⏹ Stop Listening":"🎙️ Start Listening";b.disabled=!meetingActive||meetingBusy;
+}
+
+/* Speech cleaner: remove Markdown formatting before text-to-speech. */
+function cleanSpeechText(value){
+return String(value||"")
+.replace(/```[\s\S]*?```/g," ")
+.replace(/`([^`]+)`/g,"$1")
+.replace(/\*\*(.*?)\*\*/g,"$1")
+.replace(/\*(.*?)\*/g,"$1")
+.replace(/__(.*?)__/g,"$1")
+.replace(/_(.*?)_/g,"$1")
+.replace(/^#{1,6}\s*/gm,"")
+.replace(/^\s*[-*+]\s+/gm,"")
+.replace(/^\s*>\s?/gm,"")
+.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1")
+.replace(/\s+/g," ").trim();
+}
+function splitSpeechText(text){
+const clean=cleanSpeechText(text);if(!clean)return[];
+const sentences=clean.match(/[^.!?۔]+[.!?۔]?/g)||[clean];
+const chunks=[];let current="";
+for(const sentence of sentences){const s=sentence.trim();if(!s)continue;if((current+" "+s).trim().length>220&&current){chunks.push(current.trim());current=s}else current=(current+" "+s).trim()}
+if(current)chunks.push(current.trim());return chunks;
+}
+function speakMeetingReply(textToSpeak){
+return new Promise(resolve=>{
+if(!("speechSynthesis"in window)){resolve();return}
+const synth=window.speechSynthesis;synth.cancel();
+const chunks=splitSpeechText(textToSpeak);if(!chunks.length){resolve();return}
+let index=0,finished=false;const done=()=>{if(finished)return;finished=true;resolve()};
+function speakNext(){
+if(!meetingActive){done();return}if(index>=chunks.length){done();return}
+const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+const selectedLang=document.getElementById("voiceLanguage").value;
+utterance.lang=selectedLang;utterance.rate=.92;utterance.pitch=1;
+const voices=synth.getVoices();
+let voice=voices.find(v=>v.lang.toLowerCase()===selectedLang.toLowerCase());
+if(!voice&&selectedLang==="ur-PK")voice=voices.find(v=>v.lang.toLowerCase().startsWith("ur"))||voices.find(v=>v.lang.toLowerCase().startsWith("hi"));
+if(!voice&&selectedLang==="hi-IN")voice=voices.find(v=>v.lang.toLowerCase().startsWith("hi"));
+if(!voice&&selectedLang==="en-US")voice=voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+if(voice)utterance.voice=voice;
+utterance.onend=speakNext;utterance.onerror=()=>{if(index<chunks.length)speakNext();else done()};synth.speak(utterance);
+}
+speakNext();setTimeout(()=>{if(!finished&&index===0)done()},15000);
+});
+}
+function setupRecognition(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)throw new Error("Speech recognition is not supported in this browser.");
+recognition=new SR();recognition.lang=document.getElementById("voiceLanguage").value;
+recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+recognition.onstart=()=>{recognitionStarting=false;microphoneActive=true;document.getElementById("micIndicator").textContent="🎙️";meetingStatus("Listening... Please speak now.")};
+recognition.onresult=async event=>{
+let transcript="";for(let i=event.resultIndex;i<event.results.length;i++){if(event.results[i].isFinal)transcript+=event.results[i][0].transcript+" "}
+transcript=transcript.trim();if(!transcript)return;
+lastSpokenMessage=transcript;addMeetingCaption("You",transcript);
+meetingContext.push("Owner: "+transcript);meetingContext=meetingContext.slice(-24);
+await askMeetingParticipant(selectedMeetingWorker,transcript);
+};
+recognition.onerror=event=>{
+microphoneActive=false;recognitionStarting=false;
+if(event.error==="no-speech"){meetingStatus("No speech detected. Listening will resume.");return}
+if(event.error==="not-allowed"||event.error==="service-not-allowed"){listeningMode=false;updateMicButton();meetingStatus("Microphone permission was blocked. Allow microphone access in browser settings.");return}
+if(event.error!=="aborted")meetingStatus("Microphone issue: "+event.error+". Try Start Listening again.");
+};
+recognition.onend=()=>{
+microphoneActive=false;recognitionStarting=false;
+if(meetingActive&&listeningMode&&!meetingBusy){setTimeout(startRecognitionSafely,500)}
+else if(meetingActive&&!meetingBusy)document.getElementById("micIndicator").textContent="🟢";
+};
+}
+function startRecognitionSafely(){
+if(!meetingActive||!listeningMode||meetingBusy||microphoneActive||recognitionStarting)return;
+try{if(!recognition)setupRecognition();recognition.lang=document.getElementById("voiceLanguage").value;recognitionStarting=true;recognition.start()}
+catch(e){recognitionStarting=false;if(e.name!=="InvalidStateError")meetingStatus("Could not start microphone. Try again.")}
+}
+function startMeeting(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){meetingStatus("Speech recognition is not supported in this browser. Try Chrome and allow microphone access.");return}
+if(!("speechSynthesis"in window)){meetingStatus("This browser does not support spoken replies.");return}
+meetingActive=true;
+document.getElementById("startMeetingBtn").disabled=true;
+document.getElementById("micBtn").disabled=false;
+document.getElementById("teamRoundBtn").disabled=false;
+document.getElementById("endMeetingBtn").disabled=false;
+document.getElementById("micIndicator").textContent="🟢";
+meetingStatus("Meeting started. Select Meeting Manager or a worker, then Start Listening.");
+try{setupRecognition()}catch(e){meetingStatus(e.message)}
+saveLocalRecord("Meeting","Meeting Started","A new Boardroom meeting was started.");
+}
+function toggleMicrophone(){
+if(!meetingActive)return;
+if(meetingBusy){meetingStatus("Please wait for the AI response.");return}
+if(listeningMode){
+listeningMode=false;if(recognition){try{recognition.stop()}catch(e){}}
+microphoneActive=false;document.getElementById("micIndicator").textContent="⏸️";updateMicButton();meetingStatus("Listening paused.");return;
+}
+listeningMode=true;updateMicButton();meetingStatus("Starting microphone...");startRecognitionSafely();
+}
+
+/* Every spoken or typed meeting message can be directed to Manager or a selected worker. */
+async function askMeetingParticipant(worker,message){
+if(!meetingActive||meetingBusy)return;
+meetingBusy=true;
+if(recognition&&microphoneActive){try{recognition.stop()}catch(e){}}
+document.getElementById("micBtn").disabled=true;
+document.getElementById("teamRoundBtn").disabled=true;
+const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+if(card){card.classList.add("speaking");card.querySelector("small").textContent="Responding..."}
+meetingStatus(worker+" is thinking...");
+try{
+const context=meetingContext.slice(-16).join("\n");
+const managerRules=worker==="Meeting Manager"?
+"You are the MindTales Meeting Manager. You are speaking directly with the owner during a live team meeting. Listen carefully, summarize the owner's instruction, record decisions in your response, give reasoned recommendations, identify which of the 11 workers should act, and explain the next steps. Do not claim you have actually saved cloud records or contacted workers unless the system has done so. Never purchase subscriptions or approve paid tools. Ask a concise clarification if the instruction is unclear.":
+"You are a MindTales production worker in a live team meeting. Speak directly to the owner. Give role-specific advice, answer questions, report blockers and explain your next step. If you need a tool or access you do not have, clearly report the limitation. Do not claim to have used tools or read documents that were not provided.";
+const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message:managerRules+"\n\nOwner message:\n"+message,context})});
+if(!result||!result.reply)throw new Error("The AI response was empty or unexpected.");
+addMeetingCaption(worker,result.reply);
+meetingContext.push(worker+": "+result.reply);meetingContext=meetingContext.slice(-24);
+if(worker==="Meeting Manager")saveLocalRecord("Manager Decision","Owner discussion",result.reply);
+meetingStatus(worker+" is speaking...");
+await speakMeetingReply(result.reply);
+meetingStatus(worker+" has finished.");
+}catch(error){meetingStatus("AI error: "+error.message);addMeetingCaption("System","Could not get a response from "+worker+": "+error.message)}
+finally{
+if(card){card.classList.remove("speaking");card.querySelector("small").textContent=worker===selectedMeetingWorker?"Selected":"Tap to select"}
+meetingBusy=false;
+if(meetingActive){
+document.getElementById("teamRoundBtn").disabled=false;updateMicButton();
+if(listeningMode){document.getElementById("micIndicator").textContent="🎙️";meetingStatus(worker+" finished. Listening again...");startRecognitionSafely()}
+else document.getElementById("micIndicator").textContent="🟢";
+}
+}
+}
+
+/* Manager receives a typed owner instruction inside the meeting. */
+async function sendManagerInstruction(){
+const input=document.getElementById("ownerInstruction"),message=input.value.trim();
+if(!message){meetingStatus("Write an instruction first.");return}
+if(!meetingActive){meetingStatus("Start the meeting before sending an instruction.");return}
+if(meetingBusy){meetingStatus("Wait until the current response finishes.");return}
+lastOwnerInstruction=message;addMeetingCaption("Owner — Instruction to Manager",message);
+meetingContext.push("Owner instruction to Meeting Manager: "+message);meetingContext=meetingContext.slice(-24);
+input.value="";
+await askMeetingParticipant("Meeting Manager",message);
+}
+
+/* Explicit owner action: send the last instruction to all 11 workers one by one. */
+async function distributeLastInstruction(){
+if(!meetingActive){meetingStatus("Start the meeting first.");return}
+if(meetingBusy){meetingStatus("Wait until the current response finishes.");return}
+const instruction=lastOwnerInstruction||lastSpokenMessage;
+if(!instruction){meetingStatus("First give an instruction to the Manager or speak to the meeting.");return}
+const approved=confirm("Send this instruction to all 11 workers for their role-specific review?");
+if(!approved)return;
+meetingBusy=true;listeningMode=false;
+if(recognition){try{recognition.stop()}catch(e){}}
+document.getElementById("micBtn").disabled=true;document.getElementById("teamRoundBtn").disabled=true;
+addMeetingCaption("Meeting Manager","The owner approved distribution. Each worker will now receive the instruction for role-specific review.");
+for(let i=0;i<meetingWorkers.length;i++){
+if(!meetingActive)break;
+const worker=meetingWorkers[i];
+meetingStatus("Distributing to "+worker+" ("+(i+1)+"/11)...");
+const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+if(card){card.classList.add("speaking");card.querySelector("small").textContent="Reviewing..."}
+try{
+const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message:"The owner has asked you to review and act on this instruction within your own role. Explain what you will do, what information or tools you need, any blocker, and your next step. Do not claim that external work is completed unless it truly is.\n\nOwner instruction:\n"+instruction,context:meetingContext.slice(-12).join("\n")})});
+if(!result||!result.reply)throw new Error("Empty response");
+addMeetingCaption(worker,result.reply);meetingContext.push(worker+": "+result.reply);meetingContext=meetingContext.slice(-24);
+await speakMeetingReply(result.reply);
+}catch(error){addMeetingCaption(worker,"Could not respond: "+error.message)}
+if(card){card.classList.remove("speaking");card.querySelector("small").textContent="Tap to select"}
+}
+meetingBusy=false;
+if(meetingActive){document.getElementById("teamRoundBtn").disabled=false;updateMicButton();meetingStatus("Instruction distribution round completed. Review each worker's response.");if(listeningMode)startRecognitionSafely()}
+saveLocalRecord("Instruction Distribution","All workers",instruction);
+}
+
+/* Full team round: Manager opens the discussion, then all 11 workers respond. */
+async function startTeamRound(){
+if(!meetingActive||meetingBusy)return;
+const ownerMessage=lastOwnerInstruction||lastSpokenMessage;
+if(!ownerMessage){meetingStatus("First tell the Manager or team what you want to discuss.");return}
+meetingBusy=true;listeningMode=false;
+if(recognition&&microphoneActive){try{recognition.stop()}catch(e){}}
+document.getElementById("micBtn").disabled=true;document.getElementById("teamRoundBtn").disabled=true;
+addMeetingCaption("Boardroom","Full Team Round started. The Manager and all 11 workers will respond.");
+const participants=["Meeting Manager",...meetingWorkers];
+for(let i=0;i<participants.length;i++){
+if(!meetingActive)break;
+const worker=participants[i];
+meetingStatus("Full Team Round: "+worker+" ("+(i+1)+"/12) is thinking...");
+const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+if(card){card.classList.add("active","speaking");card.querySelector("small").textContent="Speaking..."}
+try{
+const prompt=worker==="Meeting Manager"?
+"You are chairing this MindTales meeting. First summarize the owner's goal, identify which workers should contribute, list possible dependencies and blockers, and give your recommendation. Do not claim actions have already been completed.":
+"You are participating in a full MindTales Boardroom meeting. Give your concise professional opinion on the owner's instruction. Mention your role-specific perspective, your next action, and any tool/access/resource difficulty. Do not claim access to records that were not supplied.";
+const result=await backendRequest("/ai/chat",{method:"POST",body:JSON.stringify({worker,message:prompt+"\n\nOwner's instruction:\n"+ownerMessage,context:meetingContext.slice(-14).join("\n")})});
+if(!result||!result.reply)throw new Error("Empty AI response");
+addMeetingCaption(worker,result.reply);meetingContext.push(worker+": "+result.reply);meetingContext=meetingContext.slice(-24);
+await speakMeetingReply(result.reply);
+}catch(error){addMeetingCaption(worker,"Could not respond: "+error.message)}
+if(card){card.classList.remove("speaking");card.querySelector("small").textContent=worker===selectedMeetingWorker?"Selected":"Tap to select"}
+}
+meetingBusy=false;
+if(meetingActive){document.getElementById("teamRoundBtn").disabled=false;updateMicButton();meetingStatus("Full Team Round completed. You can speak to the Manager or any worker.");if(listeningMode)startRecognitionSafely()}
+saveLocalRecord("Meeting Summary","Full Team Round","Manager and worker round completed. See transcript for replies.");
+}
+
+/* Manual worker blocker report. The Manager is asked to assess the report. */
+async function reportWorkerProblem(){
+const worker=document.getElementById("problemWorker").value;
+const description=document.getElementById("problemDescription").value.trim();
+if(!description){meetingStatus("Describe the problem first.");return}
+saveLocalRecord("Worker Blocker",worker,description);
+addMeetingCaption(worker+" — Problem Report",description);
+document.getElementById("problemDescription").value="";
+if(meetingActive&&!meetingBusy){
+await askMeetingParticipant("Meeting Manager","A worker has reported this blocker. Assess its impact, suggest free alternatives to investigate, explain how the worker can continue, and identify what requires owner approval.\n\nWorker: "+worker+"\nProblem: "+description);
+}else{
+meetingStatus("Problem saved locally. Start the meeting and ask the Manager to review the Resource Log.");
+}
+}
+
+/* Automatic keyword flagging only records a possible blocker; it does not search or switch tools. */
+function detectPossibleBlocker(worker,message){
+const terms=["limit reached","free limit","quota","tool limit","access denied","no access","not available","tool unavailable","blocked","cannot access","can't access","credit limit","usage limit","مفت","حد ختم","رسائی نہیں","ٹول نہیں"];
+const lower=String(message||"").toLowerCase();
+if(terms.some(term=>lower.includes(term))){
+saveLocalRecord("Possible Tool Blocker",worker,message);
+}
+}
+
+const originalAddMeetingCaption=addMeetingCaption;
+addMeetingCaption=function(sender,message){
+originalAddMeetingCaption(sender,message);
+if(meetingWorkers.includes(sender))detectPossibleBlocker(sender,message);
+};
+
+function endMeeting(){
+meetingActive=false;listeningMode=false;microphoneActive=false;meetingBusy=false;
+if(recognition){try{recognition.abort()}catch(e){}}
+if("speechSynthesis"in window)window.speechSynthesis.cancel();
+document.getElementById("startMeetingBtn").disabled=false;
+document.getElementById("micBtn").disabled=true;
+document.getElementById("teamRoundBtn").disabled=true;
+document.getElementById("endMeetingBtn").disabled=true;
+document.getElementById("micBtn").textContent="🎙️ Start Listening";
+document.getElementById("micIndicator").textContent="⏹️";
+document.querySelectorAll(".meeting-worker").forEach(card=>card.classList.remove("speaking"));
+meetingStatus("Meeting ended. Transcript and local notes remain visible.");
+saveLocalRecord("Meeting","Meeting Ended","The Boardroom meeting was ended.");
+}
+
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeWorker();closeMenu()}});
+renderResourceLog();
 initializeOwnerLogin();
 </script>
 </body>
