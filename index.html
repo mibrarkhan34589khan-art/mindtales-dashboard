@@ -316,7 +316,7 @@ footer{text-align:center;color:#7a879b;padding:20px;font-size:12px}
 <script>
 const SUPABASE_URL = "https://fgxjlltaqbovjihjhtxe.supabase.co";
 
-/* PASTE YOUR EXISTING SUPABASE PUBLISHABLE KEY ON THIS LINE */
+/* PASTE YOUR EXISTING SUPABASE PUBLISHABLE KEY HERE */
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_U4tWDWzKM3GA5pQvRgTMGA_hH3gOxQu";
 
 const BACKEND_URL = "https://mindtales-backend.mibrarkhan34589khan.workers.dev";
@@ -651,7 +651,6 @@ let recognition=null;
 let lastSpokenMessage="";
 let meetingBusy=false;
 let meetingContext=[];
-let speechQueueToken=0;
 
 function meetingStatus(message){
   document.getElementById("meetingStatus").textContent=message;
@@ -690,10 +689,11 @@ function selectMeetingWorker(button){
   selectedMeetingWorker=button.dataset.worker;
   meetingStatus("Selected worker: "+selectedMeetingWorker+". Speak when ready.");
 }
+
 function startMeeting(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){
-    meetingStatus("Speech recognition is not supported in this browser. Try a compatible browser with microphone permission.");
+    meetingStatus("Speech recognition is not supported in this browser. Try Chrome and allow microphone permission.");
     return;
   }
   if(!("speechSynthesis" in window)){
@@ -709,6 +709,7 @@ function startMeeting(){
   document.getElementById("micIndicator").textContent="🟢";
   setupRecognition();
 }
+
 function setupRecognition(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   recognition=new SpeechRecognition();
@@ -716,12 +717,14 @@ function setupRecognition(){
   recognition.continuous=false;
   recognition.interimResults=false;
   recognition.maxAlternatives=1;
+
   recognition.onstart=()=>{
     microphoneActive=true;
     document.getElementById("micBtn").textContent="⏹ Stop Listening";
     document.getElementById("micIndicator").textContent="🎙️";
     meetingStatus("Listening... Please speak now.");
   };
+
   recognition.onresult=async(event)=>{
     const transcript=event.results[0][0].transcript.trim();
     if(!transcript)return;
@@ -731,9 +734,11 @@ function setupRecognition(){
     if(meetingContext.length>12)meetingContext.shift();
     await askMeetingWorker(selectedMeetingWorker,transcript);
   };
+
   recognition.onerror=(event)=>{
     meetingStatus("Microphone issue: "+event.error+". Check browser microphone permission and try again.");
   };
+
   recognition.onend=()=>{
     microphoneActive=false;
     document.getElementById("micBtn").textContent="🎙️ Speak";
@@ -742,6 +747,7 @@ function setupRecognition(){
     }
   };
 }
+
 function toggleMicrophone(){
   if(!meetingActive)return;
   if(meetingBusy){
@@ -760,44 +766,175 @@ function toggleMicrophone(){
     }
   }
 }
-function speakMeetingReply(textToSpeak){
+
+/* NEW IMPROVED TEXT-TO-SPEECH FUNCTION */
+function waitForVoices(synth){
   return new Promise(resolve=>{
-    if(!("speechSynthesis" in window)){resolve();return;}
-    window.speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance(textToSpeak);
-    const lang=document.getElementById("voiceLanguage").value;
-    utterance.lang=lang;
-    utterance.rate=0.95;
-    utterance.pitch=1;
-    utterance.onend=resolve;
-    utterance.onerror=resolve;
-    window.speechSynthesis.speak(utterance);
+    let voices=synth.getVoices();
+    if(voices.length){
+      resolve(voices);
+      return;
+    }
+
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;
+      finished=true;
+      synth.removeEventListener("voiceschanged",onChanged);
+      resolve(synth.getVoices());
+    };
+    const onChanged=()=>finish();
+
+    synth.addEventListener("voiceschanged",onChanged);
+    setTimeout(finish,1800);
   });
 }
+
+function splitSpeechText(text,maxLength=180){
+  const clean=String(text||"").replace(/\s+/g," ").trim();
+  if(!clean)return [];
+
+  const chunks=[];
+  let remaining=clean;
+
+  while(remaining.length>maxLength){
+    let cut=remaining.lastIndexOf(" ",maxLength);
+    if(cut<80)cut=maxLength;
+    chunks.push(remaining.slice(0,cut).trim());
+    remaining=remaining.slice(cut).trim();
+  }
+
+  if(remaining)chunks.push(remaining);
+  return chunks;
+}
+
+async function speakMeetingReply(textToSpeak){
+  const synth=window.speechSynthesis;
+
+  if(!synth){
+    meetingStatus("This browser does not support voice output.");
+    return;
+  }
+
+  synth.cancel();
+  synth.resume();
+
+  const selectedLang=document.getElementById("voiceLanguage").value;
+  const langBase=selectedLang.split("-")[0].toLowerCase();
+  const voices=await waitForVoices(synth);
+
+  let chosenVoice=
+    voices.find(v=>v.lang.toLowerCase()===selectedLang.toLowerCase()) ||
+    voices.find(v=>v.lang.toLowerCase().startsWith(langBase+"-"));
+
+  if(!chosenVoice && langBase==="ur"){
+    chosenVoice=voices.find(v=>v.lang.toLowerCase().startsWith("ur"));
+  }
+
+  if(!chosenVoice && langBase==="hi"){
+    chosenVoice=voices.find(v=>v.lang.toLowerCase().startsWith("hi"));
+  }
+
+  if(!chosenVoice && langBase==="en"){
+    chosenVoice=voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+  }
+
+  const chunks=splitSpeechText(textToSpeak,180);
+
+  if(!chunks.length){
+    meetingStatus("AI returned an empty voice response.");
+    return;
+  }
+
+  if(!chosenVoice && langBase==="ur"){
+    meetingStatus("No Urdu voice was found on this device. Trying the device's default voice.");
+  }else if(chosenVoice){
+    meetingStatus("Voice ready: "+chosenVoice.name+". AI is speaking...");
+  }else{
+    meetingStatus("Using the device's default speech voice...");
+  }
+
+  for(let i=0;i<chunks.length;i++){
+    if(!meetingActive)return;
+
+    await new Promise(resolve=>{
+      const utterance=new SpeechSynthesisUtterance(chunks[i]);
+
+      utterance.lang=chosenVoice?chosenVoice.lang:selectedLang;
+      if(chosenVoice)utterance.voice=chosenVoice;
+
+      utterance.rate=0.92;
+      utterance.pitch=1;
+      utterance.volume=1;
+
+      let completed=false;
+      const finish=()=>{
+        if(completed)return;
+        completed=true;
+        resolve();
+      };
+
+      utterance.onstart=()=>{
+        meetingStatus("AI worker is speaking... Part "+(i+1)+" of "+chunks.length);
+      };
+
+      utterance.onend=finish;
+
+      utterance.onerror=(event)=>{
+        meetingStatus("Voice playback error: "+event.error+". Check your phone's text-to-speech settings.");
+        finish();
+      };
+
+      synth.resume();
+
+      try{
+        synth.speak(utterance);
+      }catch(error){
+        meetingStatus("Could not start voice playback: "+error.message);
+        finish();
+      }
+
+      setTimeout(()=>{
+        if(!completed && !synth.speaking && !synth.pending){
+          finish();
+        }
+      },12000);
+    });
+  }
+}
+
 async function askMeetingWorker(worker,message){
   if(!meetingActive)return;
   meetingBusy=true;
   document.getElementById("micBtn").disabled=true;
   document.getElementById("teamRoundBtn").disabled=true;
+
   const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
   if(card){
     card.classList.add("speaking");
     card.querySelector("small").textContent="Responding...";
   }
+
   meetingStatus(worker+" is thinking...");
+
   try{
     const context=meetingContext.slice(-10).join("\n");
     const result=await backendRequest("/ai/chat",{
       method:"POST",
       body:JSON.stringify({worker:worker,message:message,context:context})
     });
+
     if(!result||!result.reply)throw new Error("The AI response was empty or unexpected.");
+
     addMeetingCaption(worker,result.reply);
     meetingContext.push(worker+": "+result.reply);
     if(meetingContext.length>12)meetingContext.shift();
-    meetingStatus(worker+" is speaking...");
+
     await speakMeetingReply(result.reply);
-    meetingStatus(worker+" has finished. Press Speak to continue.");
+
+    if(meetingActive){
+      meetingStatus(worker+" has finished. Press Speak to continue.");
+    }
   }catch(error){
     meetingStatus("AI error: "+error.message);
     addMeetingCaption("System","Could not get a response from "+worker+": "+error.message);
@@ -814,30 +951,40 @@ async function askMeetingWorker(worker,message){
     }
   }
 }
+
 async function startTeamRound(){
   if(!meetingActive||meetingBusy)return;
+
   if(!lastSpokenMessage){
     meetingStatus("First press Speak and tell the team what you want to discuss.");
     return;
   }
+
   if(microphoneActive){
     try{recognition.stop();}catch(e){}
   }
+
   meetingBusy=true;
   document.getElementById("micBtn").disabled=true;
   document.getElementById("teamRoundBtn").disabled=true;
+
   const ownerMessage=lastSpokenMessage;
   addMeetingCaption("Boardroom","Full Team Round started. All 11 workers will respond one by one.");
+
   for(let i=0;i<meetingWorkers.length;i++){
     if(!meetingActive)break;
+
     const worker=meetingWorkers[i];
     const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+
     if(card){
       document.querySelectorAll(".meeting-worker").forEach(c=>c.classList.remove("active"));
       card.classList.add("active","speaking");
       card.querySelector("small").textContent="Speaking...";
     }
+
     meetingStatus("Full Team Round: "+worker+" ("+(i+1)+"/11) is thinking...");
+
     try{
       const context=meetingContext.slice(-10).join("\n");
       const result=await backendRequest("/ai/chat",{
@@ -848,46 +995,64 @@ async function startTeamRound(){
           context:context
         })
       });
+
       if(!result||!result.reply)throw new Error("Empty AI response");
+
       addMeetingCaption(worker,result.reply);
       meetingContext.push(worker+": "+result.reply);
       if(meetingContext.length>12)meetingContext.shift();
+
       await speakMeetingReply(result.reply);
     }catch(error){
       addMeetingCaption(worker,"Could not respond: "+error.message);
     }
+
     if(card){
       card.classList.remove("speaking");
       card.querySelector("small").textContent="Tap to select";
     }
   }
+
   const selectedCard=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===selectedMeetingWorker);
+
   if(selectedCard){
     selectedCard.classList.add("active");
     selectedCard.querySelector("small").textContent="Selected";
   }
+
   meetingBusy=false;
+
   if(meetingActive){
     document.getElementById("micBtn").disabled=false;
     document.getElementById("teamRoundBtn").disabled=false;
     meetingStatus("Full Team Round completed. Press Speak to continue.");
   }
 }
+
 function endMeeting(){
   meetingActive=false;
   microphoneActive=false;
   meetingBusy=false;
-  if(recognition){try{recognition.abort();}catch(e){}}
-  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+
+  if(recognition){
+    try{recognition.abort();}catch(e){}
+  }
+
+  if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+  }
+
   document.getElementById("startMeetingBtn").disabled=false;
   document.getElementById("micBtn").disabled=true;
   document.getElementById("teamRoundBtn").disabled=true;
   document.getElementById("endMeetingBtn").disabled=true;
   document.getElementById("micBtn").textContent="🎙️ Speak";
   document.getElementById("micIndicator").textContent="⏹️";
+
   document.querySelectorAll(".meeting-worker").forEach(card=>{
     card.classList.remove("speaking");
   });
+
   meetingStatus("Meeting ended. Your captions remain visible until cleared.");
 }
 
