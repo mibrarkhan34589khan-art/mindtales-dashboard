@@ -871,3 +871,701 @@ async function managerSearchAlternatives(){
  setText("alternativeSearchStatus",result);
 }
                                                     </script>
+<script>
+/* =========================
+   MANAGER AND WORKER MESSAGING
+========================= */
+function getManagerRules(){
+ return [
+  "You are the MindTales Meeting Manager.",
+  "You coordinate the Owner and the 11 production workers.",
+  "Review reports and identify the next practical steps.",
+  "When a worker reports a tool limit or access problem, recommend free alternatives first.",
+  "Do not claim to have searched online unless the search service returned actual results.",
+  "Do not create accounts, access Gmail, open Google Docs, grant permissions, buy subscriptions or use paid services.",
+  "If an email address is needed for a free tool, explain that to the Owner. Do not create an account.",
+  "If an API key, password, credentials, sensitive personal information, access permission, paid subscription or purchase is required, notify the Owner and wait for approval.",
+  "Do not claim work is completed unless a worker has reported completion.",
+  "Do not invent progress percentages or pretend that workers are running continuously in the background.",
+  "You may coordinate workers by asking this dashboard to send messages to them. Do not claim a message was delivered unless the dashboard confirms it."
+ ].join(" ");
+}
+function getWorkerRules(worker){
+ const key=WORKER_KEYS[worker];
+ const role=workerDetails[key];
+ return [
+  "You are the MindTales "+worker+".",
+  role?"Your role purpose: "+role.purpose:"",
+  role?"Your responsibilities: "+role.tasks.join(" "):"",
+  "Respond directly and clearly to the Owner or Meeting Manager.",
+  "Report what you have actually completed, what remains pending and any blocker.",
+  "Never claim to have opened Google Docs, Google Drive or an external account.",
+  "Only use information included in the message and context supplied to you.",
+  "If a tool limit or access problem occurs, report it clearly to the Meeting Manager.",
+  "Do not ask for passwords or secret credentials in chat.",
+  "Do not purchase subscriptions, create accounts or grant permissions.",
+  "If you need an API key, sensitive information, access permission or paid tool, explain why and wait for Owner approval."
+ ].join(" ");
+}
+async function callAI(worker,message,context=""){
+ const rules=worker==="Meeting Manager"?getManagerRules():getWorkerRules(worker);
+ return await backendRequest(CHAT_ROUTE,{
+  method:"POST",
+  body:JSON.stringify({
+   worker:worker,
+   message:rules+"\n\nMessage:\n"+message,
+   context:context
+  })
+ });
+}
+function saveManagerChat(sender,message){
+ managerMessages.push({sender,message,time:stamp()});
+ managerMessages=managerMessages.slice(-100);
+ saveStore(CHAT_KEY,managerMessages);
+ renderManagerChat();
+}
+function renderManagerChat(){
+ const box=$("managerChat");box.replaceChildren();
+ if(!managerMessages.length){showEmpty("managerChat","Owner and Manager messages will appear here.");return}
+ managerMessages.forEach(m=>addMessage("managerChat",m.sender+" · "+m.time,m.message));
+}
+async function sendOwnerToManager(){
+ const input=$("managerMessage");
+ const message=input.value.trim();
+ if(!message){setText("managerChatStatus","Write a message first.");return}
+ const button=$("managerSendBtn");
+ button.disabled=true;button.textContent="Manager is thinking...";
+ saveManagerChat("Owner",message);
+ input.value="";
+ setText("managerChatStatus","Sending your message to the Meeting Manager...");
+ try{
+  const context=managerMessages.slice(-16).map(m=>m.sender+": "+m.message).join("\n");
+  const result=await callAI("Meeting Manager",message,context);
+  if(!result||!result.reply)throw new Error("The Manager response was empty.");
+  saveManagerChat("Meeting Manager",result.reply);
+  saveLocalRecord("Manager Recommendation","Owner discussion",result.reply);
+  addHistory("Manager replied",result.reply.slice(0,250));
+  setText("managerChatStatus","Meeting Manager replied.");
+  renderControlCenter();
+ }catch(error){
+  saveManagerChat("System","Message failed: "+error.message);
+  setText("managerChatStatus","Error: "+error.message);
+ }finally{
+  button.disabled=false;button.textContent="Send Message to Manager";
+ }
+}
+
+/* =========================
+   BOARDROOM TRANSCRIPT
+========================= */
+function addMeetingCaption(sender,message){
+ addMessage("meetingTranscript",sender,message);
+ saveLocalRecord("Meeting Note",sender,message);
+ if(meetingWorkers.includes(sender)){
+  recordWorkerReport(sender,message,"Worker Report");
+  detectPossibleBlocker(sender,message);
+ }
+ if(sender==="Meeting Manager"){
+  saveLocalRecord("Manager Recommendation","Meeting Manager",message);
+  renderControlCenter();
+ }
+}
+function clearMeetingTranscript(){
+ if(!confirm("Clear the visible meeting transcript? Saved local notes will remain."))return;
+ showEmpty("meetingTranscript","Meeting transcript will appear here.");
+ meetingContext=[];
+}
+function meetingStatus(message){setText("meetingStatus",message)}
+function selectMeetingWorker(button){
+ document.querySelectorAll(".meeting-worker").forEach(card=>{
+  card.classList.remove("active","speaking");
+  const small=card.querySelector("small");
+  if(small)small.textContent="Tap to select";
+ });
+ button.classList.add("active");
+ const small=button.querySelector("small");
+ if(small)small.textContent="Selected";
+ selectedMeetingWorker=button.dataset.worker;
+ meetingStatus("Selected: "+selectedMeetingWorker+". You can send a message or speak.");
+}
+function updateMicButton(){
+ const button=$("micBtn");
+ button.textContent=listeningMode?"⏹ Stop Listening":"🎙️ Start Listening";
+ button.disabled=!meetingActive;
+}
+
+/* =========================
+   SPEECH OUTPUT AND INTERRUPT
+========================= */
+function cleanSpeechText(value){
+ return String(value||"")
+  .replace(/```[\s\S]*?```/g," ")
+  .replace(/`([^`]+)`/g,"$1")
+  .replace(/\*\*(.*?)\*\*/g,"$1")
+  .replace(/\*(.*?)\*/g,"$1")
+  .replace(/__(.*?)__/g,"$1")
+  .replace(/_(.*?)_/g,"$1")
+  .replace(/^#{1,6}\s*/gm,"")
+  .replace(/^\s*[-*+]\s+/gm,"")
+  .replace(/^\s*>\s?/gm,"")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g,"$1")
+  .replace(/\s+/g," ").trim();
+}
+function splitSpeechText(value){
+ const clean=cleanSpeechText(value);
+ if(!clean)return[];
+ const sentences=clean.match(/[^.!?۔]+[.!?۔]?/g)||[clean];
+ const chunks=[];let current="";
+ for(const sentence of sentences){
+  const part=sentence.trim();if(!part)continue;
+  if((current+" "+part).trim().length>210&&current){
+   chunks.push(current.trim());current=part;
+  }else current=(current+" "+part).trim();
+ }
+ if(current)chunks.push(current.trim());
+ return chunks;
+}
+function stopCurrentSpeech(){
+ speechCancelled=true;
+ if("speechSynthesis"in window)window.speechSynthesis.cancel();
+ if(lastSpeechResolve){
+  const resolve=lastSpeechResolve;
+  lastSpeechResolve=null;
+  resolve();
+ }
+ if(currentSpeechWorker){
+  const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===currentSpeechWorker);
+  if(card)card.classList.remove("speaking");
+ }
+ currentSpeechWorker="";
+}
+function speakMeetingReply(textToSpeak,workerName){
+ return new Promise(resolve=>{
+  if(!("speechSynthesis"in window)){resolve();return}
+  stopCurrentSpeech();
+  speechCancelled=false;
+  lastSpeechResolve=resolve;
+  currentSpeechWorker=workerName||"";
+  const synth=window.speechSynthesis;
+  const chunks=splitSpeechText(textToSpeak);
+  if(!chunks.length){
+   lastSpeechResolve=null;currentSpeechWorker="";resolve();return;
+  }
+  let index=0;
+  const selectedLang=$("voiceLanguage").value;
+  function finish(){
+   if(lastSpeechResolve===resolve)lastSpeechResolve=null;
+   currentSpeechWorker="";
+   resolve();
+  }
+  function speakNext(){
+   if(speechCancelled||!meetingActive||index>=chunks.length){finish();return}
+   const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+   utterance.lang=selectedLang;
+   utterance.rate=.92;
+   utterance.pitch=1;
+   const voices=synth.getVoices();
+   let voice=voices.find(v=>v.lang.toLowerCase()===selectedLang.toLowerCase());
+   if(!voice&&selectedLang==="ur-PK"){
+    voice=voices.find(v=>v.lang.toLowerCase().startsWith("ur"))||
+     voices.find(v=>v.lang.toLowerCase().startsWith("hi"));
+   }
+   if(!voice&&selectedLang==="hi-IN")voice=voices.find(v=>v.lang.toLowerCase().startsWith("hi"));
+   if(!voice&&selectedLang==="en-US")voice=voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+   if(voice)utterance.voice=voice;
+   utterance.onend=speakNext;
+   utterance.onerror=()=>{
+    if(!speechCancelled&&index<chunks.length)speakNext();
+    else finish();
+   };
+   synth.speak(utterance);
+  }
+  speakNext();
+ });
+}
+function normalizeVoiceCommand(text){
+ return String(text||"").toLowerCase().replace(/[،۔.!?]/g," ").replace(/\s+/g," ").trim();
+}
+async function handleVoiceCommand(transcript){
+ const t=normalizeVoiceCommand(transcript);
+ const stopWords=["خاموش ہو جاؤ","سب خاموش ہو جائیں","خاموش","stop speaking","be quiet","stop all workers","سب خاموش"];
+ const nextWords=["اگلے worker کو باری دو","اگلے ورکر کو باری دو","next worker","اگلا worker"];
+ const managerWords=["manager بات سنبھالو","manager بات سنبھالیں","manager take over","manager"];
+ const repeatWords=["اس worker کو دوبارہ موقع دو","دوبارہ موقع دو","repeat this worker","repeat worker"];
+ if(stopWords.some(x=>t.includes(normalizeVoiceCommand(x)))){
+  stopCurrentSpeech();
+  meetingStatus("Current AI speech stopped by Owner.");
+  return true;
+ }
+ if(nextWords.some(x=>t.includes(normalizeVoiceCommand(x)))){
+  stopCurrentSpeech();
+  const current=meetingWorkers.indexOf(selectedMeetingWorker);
+  const next=meetingWorkers[(current+1+meetingWorkers.length)%meetingWorkers.length];
+  const button=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===next);
+  if(button)selectMeetingWorker(button);
+  meetingStatus("Next worker selected: "+next);
+  return true;
+ }
+ if(managerWords.some(x=>t.includes(normalizeVoiceCommand(x)))){
+  stopCurrentSpeech();
+  const button=$("managerSelectBtn");selectMeetingWorker(button);
+  meetingStatus("Meeting Manager selected.");
+  return true;
+ }
+ if(repeatWords.some(x=>t.includes(normalizeVoiceCommand(x)))){
+  stopCurrentSpeech();
+  if(lastSpokenMessage)await askMeetingParticipant(selectedMeetingWorker,lastSpokenMessage);
+  else meetingStatus("There is no previous message to repeat.");
+  return true;
+ }
+ return false;
+}
+
+/* =========================
+   SPEECH RECOGNITION
+========================= */
+function setupRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)throw new Error("Speech recognition is not supported in this browser.");
+ if(recognition){
+  try{recognition.abort()}catch(e){}
+ }
+ recognition=new SR();
+ recognition.lang=$("voiceLanguage").value;
+ recognition.continuous=false;
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+
+ recognition.onstart=()=>{
+  recognitionStarting=false;
+  microphoneActive=true;
+  $("micIndicator").textContent="🎙️";
+  meetingStatus("Listening... You can speak an instruction or an interruption command.");
+ };
+ recognition.onresult=async event=>{
+  let transcript="";
+  for(let i=event.resultIndex;i<event.results.length;i++){
+   if(event.results[i].isFinal)transcript+=event.results[i][0].transcript+" ";
+  }
+  transcript=transcript.trim();
+  if(!transcript)return;
+  lastSpokenMessage=transcript;
+  addMeetingCaption("Owner",transcript);
+  const wasCommand=await handleVoiceCommand(transcript);
+  if(wasCommand)return;
+  if(meetingBusy){
+   stopCurrentSpeech();
+   meetingStatus("Your message was heard, but the current AI request is still processing. Please wait, then repeat your instruction.");
+   return;
+  }
+  meetingContext.push("Owner: "+transcript);
+  meetingContext=meetingContext.slice(-24);
+  await askMeetingParticipant(selectedMeetingWorker,transcript);
+ };
+ recognition.onerror=event=>{
+  microphoneActive=false;recognitionStarting=false;
+  if(event.error==="no-speech")return;
+  if(event.error==="not-allowed"||event.error==="service-not-allowed"){
+   listeningMode=false;updateMicButton();
+   meetingStatus("Microphone permission was blocked. Allow microphone access in browser settings.");
+   return;
+  }
+  if(event.error!=="aborted")meetingStatus("Microphone issue: "+event.error+". Try Start Listening again.");
+ };
+ recognition.onend=()=>{
+  microphoneActive=false;recognitionStarting=false;
+  if(meetingActive&&listeningMode){
+   setTimeout(startRecognitionSafely,450);
+  }else if(meetingActive){
+   $("micIndicator").textContent="🟢";
+  }
+ };
+}
+function startRecognitionSafely(){
+ if(!meetingActive||!listeningMode||microphoneActive||recognitionStarting)return;
+ try{
+  if(!recognition)setupRecognition();
+  recognition.lang=$("voiceLanguage").value;
+  recognitionStarting=true;
+  recognition.start();
+ }catch(error){
+  recognitionStarting=false;
+  if(error.name!=="InvalidStateError")meetingStatus("Could not start microphone: "+error.message);
+ }
+}
+function startMeeting(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){meetingStatus("Speech recognition is not supported in this browser. Try Chrome and allow microphone access.");return}
+ if(!("speechSynthesis"in window)){meetingStatus("This browser does not support spoken replies.");return}
+ meetingActive=true;
+ $("startMeetingBtn").disabled=true;
+ $("micBtn").disabled=false;
+ $("teamRoundBtn").disabled=false;
+ $("endMeetingBtn").disabled=false;
+ $("micIndicator").textContent="🟢";
+ meetingStatus("Meeting started. Select the Manager or a worker, then Start Listening.");
+ try{setupRecognition()}catch(error){meetingStatus(error.message)}
+ saveLocalRecord("Meeting","Meeting Started","A new Boardroom meeting was started.");
+}
+function toggleMicrophone(){
+ if(!meetingActive)return;
+ if(listeningMode){
+  listeningMode=false;
+  if(recognition){try{recognition.stop()}catch(e){}}
+  microphoneActive=false;
+  $("micIndicator").textContent="⏸️";
+  updateMicButton();
+  meetingStatus("Listening paused.");
+  return;
+ }
+ listeningMode=true;
+ updateMicButton();
+ meetingStatus("Starting microphone...");
+ startRecognitionSafely();
+}
+
+/* =========================
+   ASK A WORKER OR MANAGER
+========================= */
+async function askMeetingParticipant(worker,message){
+ if(!meetingActive){meetingStatus("Start the meeting first.");return}
+ if(meetingBusy){meetingStatus("The current AI request is still processing.");return}
+ meetingBusy=true;
+ const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+ if(card){card.classList.add("speaking");const s=card.querySelector("small");if(s)s.textContent="Responding..."}
+ meetingStatus(worker+" is thinking...");
+ try{
+  const context=meetingContext.slice(-16).join("\n");
+  const result=await callAI(worker,message,context);
+  if(!result||!result.reply)throw new Error("The AI response was empty.");
+  addMeetingCaption(worker,result.reply);
+  meetingContext.push(worker+": "+result.reply);
+  meetingContext=meetingContext.slice(-24);
+  meetingStatus(worker+" is speaking...");
+  await speakMeetingReply(result.reply,worker);
+  meetingStatus(worker+" has finished.");
+ }catch(error){
+  meetingStatus("AI error: "+error.message);
+  addMeetingCaption("System","Could not get a response from "+worker+": "+error.message);
+ }finally{
+  if(card){
+   card.classList.remove("speaking");
+   const s=card.querySelector("small");
+   if(s)s.textContent=worker===selectedMeetingWorker?"Selected":"Tap to select";
+  }
+  meetingBusy=false;
+  if(meetingActive){
+   $("teamRoundBtn").disabled=false;
+   updateMicButton();
+   if(listeningMode){
+    $("micIndicator").textContent="🎙️";
+    startRecognitionSafely();
+   }else $("micIndicator").textContent="🟢";
+  }
+ }
+}
+async function sendManagerInstruction(){
+ const input=$("ownerInstruction");
+ const message=input.value.trim();
+ if(!message){meetingStatus("Write an instruction first.");return}
+ if(!meetingActive){meetingStatus("Start the meeting before sending an instruction.");return}
+ if(meetingBusy){meetingStatus("Wait until the current response finishes.");return}
+ lastOwnerInstruction=message;
+ addMeetingCaption("Owner — Instruction to Manager",message);
+ meetingContext.push("Owner instruction to Meeting Manager: "+message);
+ meetingContext=meetingContext.slice(-24);
+ input.value="";
+ await askMeetingParticipant("Meeting Manager",message);
+}
+
+/* =========================
+   OWNER-APPROVED DISTRIBUTION
+========================= */
+async function distributeLastInstruction(){
+ if(!meetingActive){meetingStatus("Start the meeting first.");return}
+ if(meetingBusy){meetingStatus("Wait until the current response finishes.");return}
+ const instruction=lastOwnerInstruction||lastSpokenMessage;
+ if(!instruction){meetingStatus("First give an instruction to the Manager.");return}
+ const approved=confirm("Owner approval required: Send this instruction to all 11 workers, one by one?");
+ if(!approved)return;
+
+ meetingBusy=true;
+ stopCurrentSpeech();
+ const wasListening=listeningMode;
+ listeningMode=false;
+ if(recognition){try{recognition.stop()}catch(e){}}
+ $("micBtn").disabled=true;$("teamRoundBtn").disabled=true;
+ addMeetingCaption("Meeting Manager","The Owner explicitly approved distribution. Each worker will now receive the instruction.");
+ for(let i=0;i<meetingWorkers.length;i++){
+  if(!meetingActive)break;
+  const worker=meetingWorkers[i];
+  meetingStatus("Sending to "+worker+" ("+(i+1)+"/11)...");
+  const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+  if(card){card.classList.add("speaking");const s=card.querySelector("small");if(s)s.textContent="Reviewing..."}
+  try{
+   const prompt="The Owner approved this instruction for all workers. Review it within your role. Report your intended actions, actual completed work if any, pending work, tool requirements and blockers. Do not claim completion without doing the work.\n\nOwner instruction:\n"+instruction;
+   const result=await callAI(worker,prompt,meetingContext.slice(-12).join("\n"));
+   if(!result||!result.reply)throw new Error("Empty response");
+   addMeetingCaption(worker,result.reply);
+   meetingContext.push(worker+": "+result.reply);
+   meetingContext=meetingContext.slice(-24);
+   await speakMeetingReply(result.reply,worker);
+  }catch(error){
+   addMeetingCaption(worker,"Could not respond: "+error.message);
+  }
+  if(card){card.classList.remove("speaking");const s=card.querySelector("small");if(s)s.textContent="Tap to select"}
+ }
+ meetingBusy=false;
+ if(meetingActive){
+  $("teamRoundBtn").disabled=false;
+  updateMicButton();
+  meetingStatus("Instruction distribution round completed. Review the worker reports.");
+  if(wasListening){listeningMode=true;startRecognitionSafely()}
+ }
+ saveLocalRecord("Instruction Distribution","All workers",instruction);
+ addHistory("Owner-approved instruction distribution","Instruction sent to the 11 worker roles.");
+}
+
+/* =========================
+   FULL TEAM ROUND
+========================= */
+async function startTeamRound(){
+ if(!meetingActive||meetingBusy)return;
+ const ownerMessage=lastOwnerInstruction||lastSpokenMessage;
+ if(!ownerMessage){meetingStatus("First tell the Manager or team what you want to discuss.");return}
+ const approved=confirm("Start Full Team Round? The Manager will speak first, then all 11 workers will be asked one by one.");
+ if(!approved)return;
+
+ meetingBusy=true;
+ stopCurrentSpeech();
+ const wasListening=listeningMode;
+ listeningMode=false;
+ if(recognition){try{recognition.stop()}catch(e){}}
+ $("micBtn").disabled=true;$("teamRoundBtn").disabled=true;
+ addMeetingCaption("Boardroom","Full Team Round started. Meeting Manager first, followed by all 11 workers.");
+ const participants=["Meeting Manager",...meetingWorkers];
+ for(let i=0;i<participants.length;i++){
+  if(!meetingActive)break;
+  const worker=participants[i];
+  meetingStatus("Full Team Round: "+worker+" ("+(i+1)+"/12) is thinking...");
+  const card=[...document.querySelectorAll(".meeting-worker")].find(el=>el.dataset.worker===worker);
+  if(card){card.classList.add("active","speaking");const s=card.querySelector("small");if(s)s.textContent="Speaking..."}
+  try{
+   const prompt=worker==="Meeting Manager"
+    ?"Chair this MindTales meeting. Summarize the Owner's goal, review known reports, identify which workers should contribute, list dependencies and blockers, and recommend the next steps. Do not invent progress."
+    :"Participate in the Full Team Round. Give your role-specific perspective on the Owner's instruction. Clearly separate completed work, pending work, your next step and any tool/access difficulty. Do not invent progress.";
+   const result=await callAI(worker,prompt+"\n\nOwner instruction:\n"+ownerMessage,meetingContext.slice(-14).join("\n"));
+   if(!result||!result.reply)throw new Error("Empty AI response");
+   addMeetingCaption(worker,result.reply);
+   meetingContext.push(worker+": "+result.reply);
+   meetingContext=meetingContext.slice(-24);
+   await speakMeetingReply(result.reply,worker);
+  }catch(error){
+   addMeetingCaption(worker,"Could not respond: "+error.message);
+  }
+  if(card){card.classList.remove("speaking");const s=card.querySelector("small");if(s)s.textContent=worker===selectedMeetingWorker?"Selected":"Tap to select"}
+ }
+ meetingBusy=false;
+ if(meetingActive){
+  $("teamRoundBtn").disabled=false;
+  updateMicButton();
+  meetingStatus("Full Team Round completed. Review the reports and Manager recommendations.");
+  if(wasListening){listeningMode=true;startRecognitionSafely()}
+ }
+ saveLocalRecord("Meeting Summary","Full Team Round","Manager and all workers were asked for responses. Review the transcript for their reports.");
+ addHistory("Full Team Round completed","Meeting Manager followed by all 11 workers.");
+}
+
+/* =========================
+   INDIVIDUAL WORKER TEST
+========================= */
+function addBoardroomMessage(sender,message){addMessage("boardroomMessages",sender,message)}
+async function sendBoardroomMessage(){
+ const worker=$("boardroomWorker").value;
+ const input=$("boardroomInput");
+ const context=$("boardroomContext").value.trim();
+ const message=input.value.trim();
+ const button=$("boardroomSend");
+ if(!message){setText("boardroomStatus","Please write a message first.");return}
+ button.disabled=true;button.textContent="AI Worker is thinking...";
+ setText("boardroomStatus","Sending your message to "+worker+"...");
+ addBoardroomMessage("You",message);
+ input.value="";
+ try{
+  const result=await callAI(worker,message,context);
+  if(!result||!result.reply)throw new Error("The AI response was empty.");
+  addBoardroomMessage(worker,result.reply);
+  recordWorkerReport(worker,result.reply,"Individual Test Report");
+  detectPossibleBlocker(worker,result.reply);
+  setText("boardroomStatus",worker+" has replied.");
+ }catch(error){
+  setText("boardroomStatus","Error: "+error.message);
+  addBoardroomMessage("System","Message failed: "+error.message);
+ }finally{
+  button.disabled=false;button.textContent="Send Test Message";
+ }
+}
+function clearBoardroomChat(){showEmpty("boardroomMessages","Individual test conversation appears here.");setText("boardroomStatus","Test conversation cleared.")}
+
+/* =========================
+   WORKER HANDOFFS
+========================= */
+function handoffAllowed(from,to){
+ const allowed={
+  "Visual Designer":["Animation Worker","Video Editor"],
+  "Animation Worker":["Video Editor"],
+  "Voice & Audio Worker":["Video Editor"]
+ };
+ return !!(allowed[from]&&allowed[from].includes(to));
+}
+async function sendHandoff(){
+ const from=$("handoffFrom").value;
+ const to=$("handoffTo").value;
+ const content=$("handoffContent").value.trim();
+ if(!content){alert("Write the handoff details first.");return}
+ if(!handoffAllowed(from,to)){
+  alert("This handoff route is not allowed by the current workflow. Allowed routes: Visual Designer → Animation Worker; Visual Designer → Video Editor; Animation Worker → Video Editor; Voice & Audio Worker → Video Editor.");
+  return;
+ }
+ const record={from,to,content,status:"Sent",time:stamp(),reply:""};
+ handoffs.unshift(record);
+ handoffs=handoffs.slice(0,100);
+ saveStore(HANDOFF_KEY,handoffs);
+ renderHandoffs();
+ $("handoffContent").value="";
+ addHistory("Handoff sent",from+" → "+to);
+ saveLocalRecord("Worker Handoff",from+" → "+to,content);
+
+ try{
+  const message="A handoff has been sent to you by "+from+". Review the following information and report whether it is usable, what is missing, and whether revision is needed. This is text-only metadata; no actual media file is attached.\n\nHandoff content:\n"+content;
+  const result=await callAI(to,message,"Handoff sender: "+from+"\nHandoff time: "+record.time);
+  if(!result||!result.reply)throw new Error("The receiving worker returned an empty response.");
+  record.reply=result.reply;
+  const lower=result.reply.toLowerCase();
+  record.status=/(needs revision|revise|missing|not usable|cannot proceed|needs correction)/i.test(lower)?"Needs Revision":"Received";
+  saveStore(HANDOFF_KEY,handoffs);
+  renderHandoffs();
+  recordWorkerReport(to,result.reply,"Handoff Response");
+  addHistory("Handoff response",to+" responded to handoff from "+from+". Status: "+record.status);
+  alert("Handoff response received. Status: "+record.status);
+ }catch(error){
+  record.status="Sent — Response Failed";
+  record.reply=error.message;
+  saveStore(HANDOFF_KEY,handoffs);
+  renderHandoffs();
+  alert("The handoff was saved, but the receiving worker could not respond: "+error.message);
+ }
+}
+function renderHandoffs(){
+ const box=$("handoffHistory");box.replaceChildren();
+ if(!handoffs.length){showEmpty("handoffHistory","No handoffs yet.");return}
+ handoffs.forEach(h=>{
+  const item=document.createElement("div");item.className="handoff-item";
+  const title=document.createElement("strong");
+  title.textContent=h.from+" → "+h.to+" · "+h.status;
+  const content=document.createElement("div");content.textContent=h.content;
+  const reply=document.createElement("div");reply.textContent=h.reply?"Receiver response: "+h.reply:"";
+  const time=document.createElement("small");time.textContent=h.time;
+  item.append(title,content,reply,time);box.appendChild(item);
+ });
+}
+
+/* =========================
+   RESOURCE LOG
+========================= */
+function renderResourceLog(){
+ const box=$("resourceLogEntries");box.replaceChildren();
+ if(!localRecords.length){showEmpty("resourceLogEntries","No reports recorded yet.");return}
+ localRecords.slice(0,100).forEach(r=>addSimpleItem("resourceLogEntries",r.type+" · "+r.title,r.detail,r.time));
+}
+function clearResourceLog(){
+ if(!confirm("Clear the local resource and meeting log?"))return;
+ localRecords=[];
+ saveStore(STORAGE_KEY,localRecords);
+ renderResourceLog();
+ renderControlCenter();
+}
+
+/* =========================
+   MEETING END / INTERRUPTION
+========================= */
+function endMeeting(){
+ meetingActive=false;
+ listeningMode=false;
+ microphoneActive=false;
+ meetingBusy=false;
+ stopCurrentSpeech();
+ if(recognition){try{recognition.abort()}catch(e){}}
+ $("startMeetingBtn").disabled=false;
+ $("micBtn").disabled=true;
+ $("teamRoundBtn").disabled=true;
+ $("endMeetingBtn").disabled=true;
+ $("micBtn").textContent="🎙️ Start Listening";
+ $("micIndicator").textContent="⏹️";
+ document.querySelectorAll(".meeting-worker").forEach(card=>card.classList.remove("speaking"));
+ meetingStatus("Meeting ended. Transcript and local notes remain visible.");
+ saveLocalRecord("Meeting","Meeting Ended","The Boardroom meeting was ended.");
+}
+
+/* =========================
+   OPTIONAL ALTERNATIVE SEARCH UI
+========================= */
+function installAlternativeSearchButton(){
+ const problemBox=$("problemDescription").closest(".meeting-box");
+ if(!problemBox)return;
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="meeting-btn secondary";
+ button.style.width="100%";
+ button.style.marginTop="9px";
+ button.textContent="🔎 Ask Manager to Search Free Alternatives";
+ button.addEventListener("click",managerSearchAlternatives);
+ const status=document.createElement("div");
+ status.id="alternativeSearchStatus";
+ status.className="boardroom-status";
+ status.textContent="Alternative search is available only if the backend /tools/search route is installed.";
+ problemBox.append(button,status);
+}
+async function managerSearchAlternatives(){
+ const worker=$("problemWorker").value;
+ const problem=$("problemDescription").value.trim()||
+  localRecords.find(r=>r.type==="Worker Blocker"||r.type==="Possible Tool Blocker")?.detail||
+  "Find free alternatives suitable for this worker's production task.";
+ const status=$("alternativeSearchStatus");
+ status.textContent="Meeting Manager is checking the alternative-search service...";
+ const result=await searchFreeAlternatives(worker,problem);
+ status.textContent=result;
+ addMessage("meetingTranscript","Meeting Manager — Alternative Tool Search",result);
+ saveLocalRecord("Alternative Tool Search",worker,result);
+}
+
+/* =========================
+   STARTUP
+========================= */
+function loadSavedDashboardData(){
+ $("episodeName").value=episodeData.name||"";
+ $("episodeStage").value=episodeData.stage||"Not started";
+ $("episodeNotes").value=episodeData.notes||"";
+ $("seriesBibleNotes").value=seriesBible||"";
+ renderControlCenter();
+ renderApprovals();
+ renderHandoffs();
+ renderResourceLog();
+ renderManagerChat();
+}
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){closeWorker();closeMenu()}
+});
+$("voiceLanguage").addEventListener("change",()=>{
+ if(recognition&&meetingActive){
+  try{recognition.abort()}catch(e){}
+  recognition=null;
+  if(listeningMode)setTimeout(startRecognitionSafely,500);
+ }
+});
+installAlternativeSearchButton();
+loadSavedDashboardData();
+initializeOwnerLogin();
+</script>
+</body>
+ </html>
